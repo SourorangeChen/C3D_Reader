@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 
 type Props = {
   label: string;
@@ -22,6 +24,7 @@ export function PanelDivider({
   reverse,
   className = "",
 }: Props) {
+  const { t } = usePreferences();
   const host = useRef<HTMLDivElement>(null);
   const drag = useRef<{
     id: number;
@@ -53,7 +56,7 @@ export function PanelDivider({
       role="separator"
       tabIndex={0}
       aria-label={label}
-      title={label}
+      {...tip(label, { note: t("拖动调整，双击恢复默认") })}
       aria-orientation={orientation}
       aria-valuemin={min}
       aria-valuemax={max}

@@ -364,7 +364,7 @@ test("a changed source invalidates cached frames until its metadata is reopened"
 test("analog selection, original sample-rate CSV and parameters", async ({
   page,
 }) => {
-  await page.getByRole("tab", { name: "模拟4", exact: true }).click();
+  await page.getByRole("tab", { name: "模拟信号4", exact: true }).click();
   await page
     .getByRole("button", { name: "Left force Fz N", exact: true })
     .click();
@@ -410,7 +410,7 @@ test("small voltage signals use the full plot scale and retain readable values",
       },
     }),
   );
-  await page.getByRole("tab", { name: "模拟4", exact: true }).click();
+  await page.getByRole("tab", { name: "模拟信号4", exact: true }).click();
   await page
     .getByRole("button", { name: "Left tibialis EMG mV", exact: true })
     .click();
@@ -571,7 +571,7 @@ test("settings switch themes and language immediately, persist, and follow the s
   await page.getByRole("button", { name: "Done", exact: true }).focus();
   await page.keyboard.press("Tab");
   await expect(
-    page.getByRole("button", { name: "Close dialog", exact: true }),
+    page.getByRole("button", { name: "Close", exact: true }),
   ).toBeFocused();
   await page.screenshot({ path: ".local/screenshots/settings-light-en.png" });
   await page.keyboard.press("Escape");
@@ -586,7 +586,7 @@ test("drag and keyboard resize panels, persist sizes and reset the layout", asyn
 }) => {
   const library = page.getByRole("separator", { name: "调整文件面板宽度" });
   const scene = page.getByRole("separator", { name: "调整三维与曲线区域" });
-  const inspector = page.getByRole("separator", { name: "调整信息面板宽度" });
+  const inspector = page.getByRole("separator", { name: "调整检查器宽度" });
   const sceneBefore = await page.locator(".scene-panel").boundingBox();
   const initial = await page.locator(".explorer").boundingBox();
   const box = (await library.boundingBox())!;
@@ -668,7 +668,7 @@ test("folder export includes files hidden by search and downloads a ZIP", async 
       .click();
     await page.getByRole("button", { name: "开始导出", exact: true }).click();
     // Closing a progress window does not destroy the background job.
-    await page.getByRole("button", { name: "关闭窗口", exact: true }).click();
+    await page.getByRole("button", { name: "关闭", exact: true }).click();
     await page
       .getByRole("button", { name: "批量导出 CSV", exact: true })
       .click();
@@ -920,7 +920,7 @@ test("batch export reconnects, shows frame progress and recovers a lost task", a
   await expect(
     page.getByRole("button", { name: "正在取消…", exact: true }),
   ).toBeDisabled();
-  await page.getByRole("button", { name: "关闭窗口", exact: true }).click();
+  await page.getByRole("button", { name: "关闭", exact: true }).click();
   job.id = "synthetic-progress-next";
   await page.getByRole("button", { name: "批量导出 CSV", exact: true }).click();
   await expect(
@@ -932,7 +932,7 @@ test("batch export reconnects, shows frame progress and recovers a lost task", a
   job.processed = 128;
   await expect(page.getByRole("dialog")).toContainText("正在转换全部模拟通道");
   await page.screenshot({ path: ".local/screenshots/batch-progress-zh.png" });
-  await page.getByRole("button", { name: "关闭窗口", exact: true }).click();
+  await page.getByRole("button", { name: "关闭", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "批量导出 CSV", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("128 / 800 帧");
@@ -940,13 +940,13 @@ test("batch export reconnects, shows frame progress and recovers a lost task", a
   job.processed = 400;
   await expect(page.getByRole("dialog")).toContainText("正在压缩 ZIP");
   await expect(page.getByRole("dialog")).toContainText("50%");
-  await page.getByRole("button", { name: "关闭窗口", exact: true }).click();
+  await page.getByRole("button", { name: "关闭", exact: true }).click();
   await page.getByRole("button", { name: "设置", exact: true }).click();
   await page.getByLabel("界面语言").selectOption("en");
   await page.getByLabel("Theme", { exact: true }).selectOption("light");
   await page.getByRole("button", { name: "Done", exact: true }).click();
   await page
-    .getByRole("button", { name: "Export folder CSV", exact: true })
+    .getByRole("button", { name: "Batch export CSV", exact: true })
     .click();
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.getByRole("dialog")).toContainText("Compressing ZIP");

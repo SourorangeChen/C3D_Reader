@@ -53,7 +53,7 @@ export function HelpContent({ onClose }: { onClose: () => void }) {
       </p>
       <div className="modal-actions">
         <button className="button primary" onClick={onClose}>
-          {t("开始查看")}
+          {t("知道了")}
         </button>
       </div>
     </div>

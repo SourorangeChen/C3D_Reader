@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Link2 } from "lucide-react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import type { Acquisition } from "./types";
 import type { MediaAsset } from "./mediaSession";
 import type { MediaSync } from "./useMediaSync";
@@ -33,9 +34,11 @@ export function AlignmentControls({
           className="button"
           aria-pressed={method === "auto"}
           disabled={!automatic.available || blocked}
-          title={
-            !automatic.available ? t("自动对齐需要 macOS 桌面版") : undefined
-          }
+          {...tip(
+            !automatic.available
+              ? t("自动对齐需要 macOS 桌面版")
+              : t("识别视频里的人体动作，自动算出与 C3D 的时间偏移"),
+          )}
           onClick={media.chooseAutomatic}
         >
           {t("自动对齐")}
@@ -44,6 +47,7 @@ export function AlignmentControls({
           className="button"
           aria-pressed={method === "manual"}
           disabled={blocked}
+          {...tip(t("自己找到 C3D 与素材里的同一动作，再应用对齐"))}
           onClick={() => {
             if (method !== "manual") media.editManually();
           }}
@@ -63,6 +67,7 @@ export function AlignmentControls({
           <button
             className="icon-button"
             aria-label={t("上一张图片")}
+            {...tip(t("上一张图片"))}
             disabled={media.previewIndex === 0}
             onClick={() => media.setPreviewIndex((i) => i - 1)}
           >
@@ -79,6 +84,7 @@ export function AlignmentControls({
           <button
             className="icon-button"
             aria-label={t("下一张图片")}
+            {...tip(t("下一张图片"))}
             disabled={media.previewIndex === asset.frames.length - 1}
             onClick={() => media.setPreviewIndex((i) => i + 1)}
           >
@@ -122,12 +128,17 @@ export function AlignmentControls({
             className="button primary"
             disabled={!ready || blocked}
             onClick={media.anchor}
+            {...tip(t("把素材当前画面与 C3D 当前帧绑定为同一时刻"))}
           >
             <Link2 size={14} />
             {t("应用手动对齐")}
           </button>
         ) : synced ? (
-          <button className="button" onClick={media.editManually}>
+          <button
+            className="button"
+            onClick={media.editManually}
+            {...tip(t("解除当前对齐，重新手动选择对应画面"))}
+          >
             {t("调整对齐")}
           </button>
         ) : null}

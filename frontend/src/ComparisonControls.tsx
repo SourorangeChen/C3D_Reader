@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight, Undo2 } from "lucide-react";
 import { useId, useState, type InputHTMLAttributes } from "react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 
 type Props = {
   time: number;
@@ -79,7 +80,7 @@ export function ComparisonControls(p: Props) {
         <div className="comparison-field">
           <label
             htmlFor={`${id}-video`}
-            title={t("视频从 0 编号；图片沿用源文件帧号")}
+            {...tip(t("视频从 0 编号；图片沿用源文件帧号"))}
           >
             {t("视频帧号")}
           </label>
@@ -88,6 +89,7 @@ export function ComparisonControls(p: Props) {
               className="icon-button"
               type="button"
               aria-label={t("上一视频帧")}
+              {...tip(t("上一视频帧"))}
               disabled={
                 p.blocked ||
                 p.stepping ||
@@ -113,6 +115,7 @@ export function ComparisonControls(p: Props) {
               className="icon-button"
               type="button"
               aria-label={t("下一视频帧")}
+              {...tip(t("下一视频帧"))}
               disabled={
                 p.blocked ||
                 p.stepping ||
@@ -132,6 +135,7 @@ export function ComparisonControls(p: Props) {
               className="icon-button"
               type="button"
               aria-label={t("上一 Vicon 帧")}
+              {...tip(t("上一 Vicon 帧"))}
               disabled={p.blocked || p.viconFrame <= p.viconFirst}
               onClick={() => p.onVicon(p.viconFrame - 1)}
             >
@@ -151,6 +155,7 @@ export function ComparisonControls(p: Props) {
               className="icon-button"
               type="button"
               aria-label={t("下一 Vicon 帧")}
+              {...tip(t("下一 Vicon 帧"))}
               disabled={p.blocked || p.viconFrame >= p.viconLast}
               onClick={() => p.onVicon(p.viconFrame + 1)}
             >
@@ -176,11 +181,15 @@ export function ComparisonControls(p: Props) {
           role="group"
           aria-label={t("对齐微调")}
         >
-          <span>{t("固定 Vicon 帧微调")}</span>
+          <span
+            {...tip(t("Vicon 帧不动，只挪动对应的视频画面，每次一个 Vicon 帧"))}
+          >
+            {t("固定 Vicon 帧微调")}
+          </span>
           <button
             className="button"
             disabled={p.blocked}
-            title={t("视频时间减少 {0} 毫秒", [(1000 / p.rate).toFixed(2)])}
+            {...tip(t("视频时间减少 {0} 毫秒", [(1000 / p.rate).toFixed(2)]))}
             onClick={() => p.onNudge(-1)}
           >
             {t("画面提前")}
@@ -188,7 +197,7 @@ export function ComparisonControls(p: Props) {
           <button
             className="button"
             disabled={p.blocked}
-            title={t("视频时间增加 {0} 毫秒", [(1000 / p.rate).toFixed(2)])}
+            {...tip(t("视频时间增加 {0} 毫秒", [(1000 / p.rate).toFixed(2)]))}
             onClick={() => p.onNudge(1)}
           >
             {t("画面延后")}
@@ -196,7 +205,7 @@ export function ComparisonControls(p: Props) {
           <button
             className="icon-button"
             aria-label={t("撤销对齐微调")}
-            title={t("撤销对齐微调")}
+            {...tip(t("撤销对齐微调"), { note: t("回到微调之前的时间偏移") })}
             disabled={!p.canUndo || p.blocked}
             onClick={p.onUndo}
           >

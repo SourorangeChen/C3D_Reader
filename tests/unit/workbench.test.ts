@@ -2,6 +2,8 @@ import { describe, expect, test } from "vitest";
 import type { Acquisition, Point } from "../../frontend/src/types";
 import {
   channelLists,
+  completeMarkerIds,
+  intersectRange,
   defaultSelection,
   droppedFiles,
   observationRange,
@@ -159,4 +161,16 @@ test("rail buttons toggle side panels; narrow windows show one at a time", () =>
     ...library,
     library: false,
   });
+});
+
+test("complete span uses labelled real markers and overlaps the range", () => {
+  const points = [
+    point(0, "Sub:LASI"),
+    point(1, "*39"),
+    point(2, "PELO"),
+    point(3, "LKneeAngles", "angle"),
+  ];
+  expect(completeMarkerIds(points)).toEqual([0]);
+  expect(intersectRange([0, 99], [20, 80])).toEqual([20, 80]);
+  expect(intersectRange([0, 10], [20, 80])).toBeNull();
 });

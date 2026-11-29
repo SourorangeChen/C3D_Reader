@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
 import { api, ApiError } from "./types";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import { errorMessage } from "./errors";
 
 type Job = {
@@ -202,7 +203,11 @@ export function BatchExportDialog({
           <h2 id="dialog-title">{t("导出整个文件夹")}</h2>
           <button
             className="icon-button"
-            aria-label={t("关闭窗口")}
+            aria-label={t("关闭")}
+            {...tip(t("关闭"), {
+              keys: "Esc",
+              note: t("进行中的导出会在后台继续"),
+            })}
             onClick={onClose}
           >
             <X size={17} />
@@ -252,7 +257,7 @@ export function BatchExportDialog({
               {t("成功 {0}，失败 {1}", [job.succeeded, job.failed])}
             </div>
             {job.current && (
-              <div className="batch-current" title={job.current}>
+              <div className="batch-current" {...tip(job.current)}>
                 {job.current}
               </div>
             )}

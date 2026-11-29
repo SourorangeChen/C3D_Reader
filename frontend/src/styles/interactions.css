@@ -161,3 +161,459 @@ select {
   flex-basis: 100%;
   color: var(--muted);
 }
+
+/* ---- Control feedback ----------------------------------------------------
+   Every control answers hover, press, keyboard focus and disabled the same
+   way, whatever it looks like at rest. */
+button,
+a.button,
+select,
+summary,
+label.button,
+input {
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out,
+    box-shadow 120ms ease-out,
+    opacity 120ms ease-out,
+    transform 80ms ease-out;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline-offset: 2px;
+}
+/* Pressing gives a small physical nudge on real buttons, not on rows. */
+.button:active:not(:disabled),
+.icon-button:active:not(:disabled),
+.play-button:active:not(:disabled),
+.text-toggle:active:not(:disabled),
+.batch-export-button:active:not(:disabled),
+.toolbar-toggles > button:active:not(:disabled),
+.axis-controls button:active:not(:disabled),
+.roi-actions button:active:not(:disabled),
+.reset-roi:active:not(:disabled) {
+  transform: translateY(1px);
+}
+/* Disabled: flat, dimmed and visibly not clickable. */
+button:disabled,
+select:disabled,
+input:disabled,
+a.button[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+a.button[aria-disabled="true"] {
+  pointer-events: none;
+}
+.button:disabled,
+.icon-button:disabled,
+.text-toggle:disabled,
+.batch-export-button:disabled,
+.roi-actions button:disabled,
+.reset-roi:disabled {
+  border-style: dashed;
+}
+.play-button:disabled {
+  background: var(--button-bg);
+  color: var(--faint);
+  border: 1px dashed var(--button-border);
+}
+.play-button:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Toggles: the on state is a filled chip with a small indicator dot, so it
+   reads at a glance without relying on colour alone. */
+.text-toggle,
+.toolbar-toggles > button:not(.icon-button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.text-toggle::before,
+.toolbar-toggles > button:not(.icon-button)::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--control);
+  background: transparent;
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out;
+}
+.text-toggle.active::before,
+.toolbar-toggles > button.active:not(.icon-button)::before {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.text-toggle {
+  color: var(--text-soft);
+}
+.toolbar-toggles > button.active:hover:not(:disabled),
+.text-toggle.active:hover:not(:disabled),
+.trial-actions .button.active:hover:not(:disabled),
+.alignment-methods .button[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--button-active-hover);
+  border-color: var(--focus);
+  color: var(--button-active-text);
+}
+.icon-button.active:hover:not(:disabled),
+.rail .icon-button.active:hover:not(:disabled) {
+  background: var(--button-active-hover);
+}
+.rail-side-right .icon-button:hover:not(:disabled):not(.active) {
+  background: var(--button-hover);
+  border-color: transparent;
+}
+.axis-controls button.active {
+  background: var(--button-bg);
+}
+.axis-controls button:not(.active) {
+  border-style: dashed;
+}
+
+/* Selects behave like the buttons beside them. */
+select {
+  cursor: pointer;
+}
+select:hover:not(:disabled) {
+  border-color: var(--text-soft);
+  background-color: var(--button-hover);
+}
+.settings-row select:hover:not(:disabled),
+.export-options select:hover:not(:disabled) {
+  background-color: var(--surface);
+}
+/* Text fields: hover hints they are editable, focus shows where typing goes. */
+input:where(:not([type="range"], [type="checkbox"], [type="file"])):hover:where(
+    :not(:disabled)
+  ) {
+  border-color: var(--text-soft);
+}
+input:where(
+    :not([type="range"], [type="checkbox"], [type="file"])
+  ):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+  border-color: var(--focus);
+}
+.file-search,
+.channel-search {
+  transition:
+    border-color 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+.file-search:hover,
+.channel-search:hover {
+  border-color: var(--text-soft);
+}
+.file-search:focus-within,
+.channel-search:focus-within {
+  border-color: var(--focus);
+  box-shadow: 0 0 0 1px var(--focus);
+}
+.file-search input:focus-visible,
+.channel-search input:focus-visible {
+  outline: none;
+}
+input[type="checkbox"] {
+  cursor: pointer;
+}
+.virtual-toggle {
+  cursor: pointer;
+  width: fit-content;
+}
+.virtual-toggle:hover {
+  color: var(--text);
+}
+
+/* Tabs: hover previews the underline that marks the active tab. */
+.tabs button[role="tab"] {
+  cursor: pointer;
+}
+.tabs button[role="tab"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background-color 120ms ease-out;
+}
+.tabs button[role="tab"]:hover:not(.active)::after {
+  background: var(--control);
+}
+.tabs button[role="tab"].active {
+  font-weight: 600;
+}
+.tabs button[role="tab"].active::after {
+  background: var(--accent);
+}
+.tabs button[role="tab"]:hover span {
+  color: var(--text-soft);
+}
+
+/* Small borderless buttons get a hover plate so they read as clickable. */
+.clear-search,
+.visibility-button,
+.close-inspector {
+  border-radius: 4px;
+}
+.clear-search {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.inspector-tabs .close-inspector {
+  width: 26px;
+  height: 26px;
+  justify-content: center;
+}
+.clear-search:hover,
+.visibility-button:hover,
+.inspector-tabs .close-inspector:hover {
+  background: var(--button-hover);
+  color: var(--text);
+}
+.clear-search:active,
+.visibility-button:active,
+.inspector-tabs .close-inspector:active {
+  background: var(--button-pressed);
+}
+.visibility-button.off {
+  color: var(--faint);
+  opacity: 0.7;
+}
+.visibility-button.off ~ .channel-name {
+  color: var(--faint);
+}
+
+/* Rows: hover, press and a clear selected state. */
+.folder-label {
+  transition: background-color 120ms ease-out;
+}
+.folder-label:hover {
+  background: var(--hover);
+}
+.folder-label:active,
+.file-row:active,
+.demo-row:active,
+.channel-row:active,
+.event-row:active {
+  background: var(--button-pressed);
+}
+.channel-row:focus-visible,
+.file-row:focus-visible,
+.demo-row:focus-visible,
+.folder-label:focus-visible,
+.channel-name:focus-visible,
+.event-row:focus-visible {
+  outline-offset: -2px;
+}
+.file-row.selected,
+.demo-row.selected,
+.channel-row.selected {
+  font-weight: 600;
+}
+.event-row {
+  padding-inline: 6px;
+  margin-inline: -6px;
+  width: calc(100% + 12px);
+  border-radius: 4px;
+}
+.event-row:hover {
+  background: var(--hover);
+}
+.event-row.current {
+  background: var(--selected);
+}
+
+/* Disclosure rows. */
+summary {
+  cursor: pointer;
+  border-radius: 4px;
+}
+.parameters summary:hover,
+.media-alignment-more summary:hover,
+.sync-section summary:hover,
+.training-results summary:hover,
+.batch-progress summary:hover {
+  color: var(--text);
+}
+.parameters summary:hover {
+  background: var(--hover);
+}
+.parameters summary > svg {
+  transition: transform 120ms ease-out;
+}
+
+/* Timeline: a thumb that grows on hover and event ticks that answer the
+   pointer. */
+.scrubber input[type="range"]::-webkit-slider-thumb {
+  transition:
+    transform 100ms ease-out,
+    background-color 100ms ease-out;
+}
+.scrubber input[type="range"]:hover::-webkit-slider-thumb {
+  transform: scale(1.25);
+}
+.scrubber input[type="range"]:active::-webkit-slider-thumb,
+.scrubber input[type="range"]:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.25);
+  background: var(--accent);
+}
+.scrubber input[type="range"]:hover::-moz-range-thumb {
+  transform: scale(1.25);
+}
+.scrubber input[type="range"]:active::-moz-range-thumb {
+  background: var(--accent);
+}
+.scrubber input[type="range"]:focus-visible {
+  outline-offset: 6px;
+}
+.event-tick {
+  transition: transform 100ms ease-out;
+  transform-origin: 50% 0;
+}
+.event-tick:hover,
+.event-tick:focus-visible {
+  transform: scale(1.6);
+}
+.time-readout,
+.local-status,
+.storage-note,
+.section-label[data-tip] {
+  cursor: default;
+}
+
+/* File pickers styled as buttons follow the button states. */
+.file-choice:hover {
+  background: var(--button-hover);
+  border-color: var(--text-soft);
+}
+.file-choice:active {
+  background: var(--button-pressed);
+}
+.training-results li button:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+/* ---- Tooltip ------------------------------------------------------------- */
+.tooltip {
+  position: fixed;
+  z-index: 60;
+  max-width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: var(--inverse-surface);
+  color: var(--inverse-text);
+  font-size: 12px;
+  line-height: 1.45;
+  box-shadow: 0 6px 20px #0005;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+  opacity: 0;
+}
+.tooltip.visible {
+  opacity: 1;
+  animation: tooltip-in 110ms ease-out;
+}
+.tooltip-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 600;
+}
+.tooltip-note {
+  font-weight: 400;
+  opacity: 0.78;
+}
+.tooltip kbd {
+  flex: none;
+  font:
+    500 10px "IBM Plex Mono",
+    monospace;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid currentColor;
+  opacity: 0.7;
+}
+@keyframes tooltip-in {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a.button,
+  select,
+  summary,
+  label.button,
+  input,
+  .event-tick {
+    transition: none;
+  }
+  .tooltip.visible {
+    animation: none;
+  }
+  .button:active:not(:disabled),
+  .icon-button:active:not(:disabled),
+  .play-button:active:not(:disabled),
+  .text-toggle:active:not(:disabled),
+  .event-tick:hover {
+    transform: none;
+  }
+}
+
+/* Channel tabs keep their full names; a very narrow panel scrolls them
+   sideways instead of clipping the last one. */
+.channel-tabs {
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.channel-tabs::-webkit-scrollbar {
+  display: none;
+}
+.channel-tabs button {
+  margin-right: 0;
+  flex: none;
+}
+.channel-tabs button[role="tab"]::after {
+  bottom: 0;
+}
+/* Phones have no room for the indicator dot; the filled chip is enough. */
+@media (max-width: 767px) {
+  .text-toggle::before,
+  .toolbar-toggles > button:not(.icon-button)::before {
+    display: none;
+  }
+}
+
+/* The transport row wraps when the workspace is too narrow for it (for
+   example a tablet with the file panel open) instead of overflowing. */
+.timeline-panel {
+  height: auto;
+  min-height: 116px;
+}
+.playback-controls {
+  height: auto;
+  min-height: 34px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}

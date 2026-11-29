@@ -1,3 +1,5 @@
+import { tip } from "./Tooltip";
+
 // Shared workbench icon button and the C3D Reader mark.
 export function Mark() {
   return (
@@ -24,19 +26,32 @@ export function IconButton({
   label,
   children,
   onClick,
-  active = false,
+  active,
   disabled = false,
+  note,
+  keys,
+  side,
+  className = "",
 }: {
+  /** Accessible name, also the first line of the tooltip. */
   label: string;
+  /** Second tooltip line: what the button does. */
+  note?: string;
+  /** Keyboard shortcut shown in the tooltip. */
+  keys?: string;
+  side?: "right";
+  className?: string;
   children: React.ReactNode;
   onClick: () => void;
+  /** Set for toggles only; plain actions leave it undefined. */
   active?: boolean;
   disabled?: boolean;
 }) {
   return (
     <button
-      className={`icon-button ${active ? "active" : ""}`}
-      title={label}
+      type="button"
+      className={`icon-button ${active ? "active" : ""} ${className}`}
+      {...tip(label, { note, keys, side })}
       aria-label={label}
       aria-pressed={active}
       onClick={(e) => {

@@ -82,7 +82,6 @@ export const mediaEnglish: Record<string, string> = {
   "此帧号没有对应图片。": "No image exists for this frame number.",
   放大视频: "Enlarge video",
   还原视频: "Restore video size",
-  "还原视频（Esc）": "Restore video size (Esc)",
   播放视频: "Play video",
   暂停视频: "Pause video",
   对齐方式: "Alignment method",

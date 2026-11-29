@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { IconButton } from "./IconButton";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import type { Acquisition } from "./types";
 import type { Playback } from "./usePlayback";
 
@@ -17,11 +18,14 @@ export function TimelinePanel({
   playback,
   sourceChanged,
   togglePlay,
+  videoDriven,
 }: {
   meta: Acquisition | null;
   playback: Playback;
   sourceChanged: boolean;
   togglePlay: () => void;
+  /** Synchronized media owns the playable range, so trimming does not apply. */
+  videoDriven: boolean;
 }) {
   const { t } = usePreferences();
   const {
@@ -34,8 +38,27 @@ export function TimelinePanel({
     setLoop,
     roi,
     playbackRange,
+    completeOnly,
+    setCompleteOnly,
+    completeSpan,
+    completeReady,
+    completeFailed,
     seek,
   } = playback;
+  const completeActive = completeOnly && !videoDriven;
+  // Shown in place of the usual hint while complete-only playback is on.
+  const completeNote = !completeActive
+    ? null
+    : completeFailed
+      ? t("暂时无法读取标记点完整性，播放完整区间")
+      : !completeReady
+        ? t("正在查找标记点齐全的开头和结尾…")
+        : !playbackRange
+          ? t("观察区间内没有标记点基本齐全的帧")
+          : t("自动截取：帧 {0}–{1}", [
+              playbackRange[0] + (meta?.firstFrame || 0),
+              playbackRange[1] + (meta?.firstFrame || 0),
+            ]);
   const clock = meta ? frame / meta.pointRate : 0;
   const lastTime = meta ? (meta.frameCount - 1) / meta.pointRate : 0;
   return (
@@ -44,6 +67,7 @@ export function TimelinePanel({
         <div className="transport">
           <IconButton
             label={t("跳至区间开头")}
+            keys="Home"
             onClick={() => {
               setPlaying(false);
               seek(roi[0]);
@@ -54,6 +78,8 @@ export function TimelinePanel({
           </IconButton>
           <IconButton
             label={t("上一帧")}
+            note={t("按住 Shift 一次后退 10 帧")}
+            keys="←"
             onClick={() => {
               setPlaying(false);
               seek(frame - 1);
@@ -65,6 +91,14 @@ export function TimelinePanel({
           <button
             className="play-button"
             aria-label={playing ? t("暂停") : t("播放")}
+            {...tip(playing ? t("暂停") : t("播放"), {
+              keys: "Space",
+              note: sourceChanged
+                ? t("文件已变化，请先重新打开")
+                : meta && !playbackRange
+                  ? t("当前区间没有可播放的帧")
+                  : undefined,
+            })}
             disabled={!meta || sourceChanged || !playbackRange}
             onClick={togglePlay}
           >
@@ -76,6 +110,8 @@ export function TimelinePanel({
           </button>
           <IconButton
             label={t("下一帧")}
+            note={t("按住 Shift 一次前进 10 帧")}
+            keys="→"
             onClick={() => {
               setPlaying(false);
               seek(frame + 1);
@@ -86,6 +122,7 @@ export function TimelinePanel({
           </IconButton>
           <IconButton
             label={t("跳至区间末尾")}
+            keys="End"
             onClick={() => {
               setPlaying(false);
               seek(roi[1]);
@@ -96,6 +133,7 @@ export function TimelinePanel({
           </IconButton>
           <select
             aria-label={t("播放速度")}
+            {...tip(t("播放速度"), { note: t("1× 为采集时的真实速度") })}
             value={speed}
             onChange={(e) => setSpeed(+e.target.value)}
           >
@@ -109,11 +147,34 @@ export function TimelinePanel({
             className={`text-toggle ${loop ? "active" : ""}`}
             onClick={() => setLoop((v) => !v)}
             aria-pressed={loop}
+            {...tip(
+              loop
+                ? t("播到区间末尾后从头再播；点击关闭")
+                : t("播到区间末尾后停止；点击开启循环"),
+            )}
           >
-            {t("循环")}
+            {t("循环播放")}
+          </button>
+          <button
+            className={`text-toggle ${completeActive ? "active" : ""}`}
+            onClick={() => setCompleteOnly((v) => !v)}
+            aria-pressed={completeActive}
+            disabled={!meta || videoDriven}
+            {...tip(
+              videoDriven
+                ? t("媒体同步时由媒体决定播放区间")
+                : t(
+                    "去掉开头和结尾标记点不齐的帧，只播放中间部分；中间的帧全部保留",
+                  ),
+            )}
+          >
+            {t("自动截取")}
           </button>
         </div>
-        <div className="time-readout">
+        <div
+          className="time-readout"
+          {...tip(t("当前时间 / 总时长"), { note: t("以首帧为 0 秒") })}
+        >
           <strong>
             {clock.toFixed(3)} <small>s</small>
           </strong>
@@ -123,6 +184,9 @@ export function TimelinePanel({
           <span>{t("帧")}</span>
           <input
             aria-label={t("当前帧")}
+            {...tip(t("当前帧"), {
+              note: t("输入原始 C3D 帧号后跳转"),
+            })}
             type="number"
             min={meta ? roi[0] + meta.firstFrame : 0}
             max={meta ? roi[1] + meta.firstFrame : 0}
@@ -149,7 +213,9 @@ export function TimelinePanel({
                   left: `${(e.time / Math.max(0.001, lastTime)) * 100}%`,
                 }}
                 aria-label={t("{0} {1}，帧 {2}", [e.context, e.label, e.frame])}
-                title={t("{0} {1} · 帧 {2}", [e.context, e.label, e.frame])}
+                {...tip(t("{0} {1} · 帧 {2}", [e.context, e.label, e.frame]), {
+                  note: t("点击跳到这一帧"),
+                })}
                 onClick={() => {
                   setPlaying(false);
                   seek(e.frame - meta.firstFrame);
@@ -173,9 +239,21 @@ export function TimelinePanel({
             } as React.CSSProperties
           }
         />
+        {meta && completeActive && completeSpan && (
+          <div className="complete-span" aria-hidden="true">
+            <span
+              style={{
+                left: `${(completeSpan[0] / Math.max(1, meta.frameCount - 1)) * 100}%`,
+                width: `${(Math.max(1, completeSpan[1] - completeSpan[0]) / Math.max(1, meta.frameCount - 1)) * 100}%`,
+              }}
+            />
+          </div>
+        )}
         <div className="timeline-labels">
           <span>{meta?.firstFrame || 0}</span>
-          <span>{t("相对时间 · 事件标记可点击")}</span>
+          <span className={completeNote ? "complete-note" : undefined}>
+            {completeNote || t("相对时间 · 事件标记可点击")}
+          </span>
           <span>{meta?.lastFrame || 0}</span>
         </div>
       </div>

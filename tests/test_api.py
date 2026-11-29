@@ -1,10 +1,12 @@
 import csv
 import io
 
+import c3d
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.acquisition import Acquisition
 from backend.app import app
 from backend.demo import create_demo
 
@@ -167,3 +169,28 @@ def test_bad_desktop_drop_preserves_library(client, tmp_path, monkeypatch):
             client.post("/api/desktop/open", json={"path": str(path)}, headers=headers).status_code
             == 400
         )
+
+
+def test_complete_span_trims_only_the_ends(client):
+    # Marker 10 drops out in frames 290-309; the span still runs through them.
+    assert client.get("/api/files/demo/complete?ids=0,10").json() == {"range": [0, 799]}
+    assert client.get("/api/files/demo/complete?ids=10").json() == {"range": [0, 799]}
+    assert client.get("/api/files/demo/complete?ids=x").status_code == 400
+
+
+def test_complete_span_ignores_partial_ends(tmp_path):
+    writer = c3d.Writer(point_rate=100)
+    writer.set_point_labels(["A", "B"])
+    frames = []
+    for f in range(100):
+        points = np.array([[1, 2, 3, 0, 0]] * 2, dtype=float)
+        if f < 10 or f >= 90 or 40 <= f < 45:
+            points[1, 3] = -1
+        frames.append((points, np.zeros((0, 0))))
+    writer.add_frames(frames)
+    path = tmp_path / "ends.c3d"
+    with path.open("wb") as f:
+        writer.write(f)
+    acq = Acquisition(path)
+    assert acq.complete_span([0, 1]) == [10, 89]
+    assert acq.complete_span([1], coverage=1) == [10, 89]

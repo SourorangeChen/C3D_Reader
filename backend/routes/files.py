@@ -36,6 +36,14 @@ def frames(key: str, start: int = 0, count: int = Query(500, ge=1, le=1200)):
     )
 
 
+@router.get("/complete")
+def complete(key: str, ids: str = ""):
+    """First and last frame where most of the given points are present."""
+    acq = get_acq(key)
+    indices = indices_for(acq, "point", ids, acq.npoints) if ids else []
+    return dict(range=acq.complete_span(indices))
+
+
 @router.get("/frame/{index}")
 def frame(key: str, index: int):
     acq = get_acq(key)
@@ -168,7 +176,9 @@ def align_signals(key: str, body: AlignmentRequest):
     except AppError:
         raise
     except ValueError as exc:
-        raise AppError("alignment_failed", f"Signal alignment failed: {exc}", detail=str(exc)) from exc
+        raise AppError(
+            "alignment_failed", f"Signal alignment failed: {exc}", detail=str(exc)
+        ) from exc
     return dict(
         **result,
         reference=dict(

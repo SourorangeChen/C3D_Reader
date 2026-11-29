@@ -91,16 +91,12 @@ export const english: Record<string, string> = {
   合成步行示例: "Synthetic walking demo",
   采集通道: "Channels",
   标记点: "Markers",
-  模型: "Model",
-  模拟: "Analog",
   通道类型: "Channel type",
   搜索通道: "Search channels",
   "搜索标记点或模型输出…": "Search markers or model outputs…",
   "搜索力、EMG、IMU…": "Search force, EMG, IMU…",
   清除搜索: "Clear search",
   "显示 Vicon 模型坐标点": "Show Vicon model coordinate points",
-  隐藏标记点: "Hide marker",
-  显示标记点: "Show marker",
   隐藏: "Hide",
   显示: "Show",
   "没有匹配的通道。": "No matching channels.",
@@ -123,8 +119,6 @@ export const english: Record<string, string> = {
   连线: "Segments",
   轨迹: "Trails",
   标签: "Labels",
-  地面向上轴: "Up axis",
-  切换信息面板: "Toggle inspector",
   "选择一个 C3D 文件开始查看": "Choose a C3D file to begin",
   "正在加载 3D 视图…": "Loading 3D view…",
   左侧标记点: "Left markers",
@@ -144,7 +138,16 @@ export const english: Record<string, string> = {
   下一帧: "Next frame",
   跳至区间末尾: "Go to range end",
   播放速度: "Playback speed",
-  循环: "Loop",
+  自动截取: "Auto trim",
+  "去掉开头和结尾标记点不齐的帧，只播放中间部分；中间的帧全部保留":
+    "Trim the frames at the start and end where markers are missing; every frame in between still plays",
+  媒体同步时由媒体决定播放区间: "Synchronized media sets the playback range",
+  "暂时无法读取标记点完整性，播放完整区间":
+    "Marker coverage is unavailable; playing the whole range",
+  "正在查找标记点齐全的开头和结尾…": "Finding where markers start and stop…",
+  观察区间内没有标记点基本齐全的帧:
+    "No frame in the observation range has most markers present",
+  "自动截取：帧 {0}–{1}": "Auto trim: frames {0}–{1}",
   当前帧: "Current frame",
   "{0} {1}，帧 {2}": "{0} {1}, frame {2}",
   "{0} {1} · 帧 {2}": "{0} {1} · frame {2}",
@@ -154,7 +157,6 @@ export const english: Record<string, string> = {
   信息: "Info",
   事件: "Events",
   参数: "Parameters",
-  隐藏信息面板: "Hide inspector",
   检查器: "Inspector",
   选中通道: "Selected channel",
   类型: "Type",
@@ -169,9 +171,7 @@ export const english: Record<string, string> = {
   区间起始帧: "Range start frame",
   结束帧: "End frame",
   区间结束帧: "Range end frame",
-  此帧设为起点: "Set start here",
-  设为终点: "Set end here",
-  重置为完整采集: "Reset to full recording",
+  设为终点: "Set as end",
   采集摘要: "Acquisition summary",
   "标记点 / 模型": "Points / Model",
   模拟通道: "Analog channels",
@@ -194,9 +194,7 @@ export const english: Record<string, string> = {
   "Space 播放 / 暂停": "Space Play / Pause",
   "← → 逐帧": "← → Step frames",
   "C3D Reader 使用帮助": "C3D Reader help",
-  导出信号数据: "Export signal",
   打开本地数据文件夹: "Open local data folder",
-  关闭窗口: "Close dialog",
   "填写包含 C3D 文件的文件夹路径。支持外置硬盘，数据在本机直接读取。":
     "Enter the path to a folder containing C3D files. External drives are supported; files are read locally.",
   文件夹路径: "Folder path",
@@ -231,7 +229,6 @@ export const english: Record<string, string> = {
     "Z is up by default; Y-up is available. Segments are inferred from common Plug-in Gait labels. Force plates show outlines; forces and moments appear as analog channels.",
   "支持 Intel / MIPS 的浮点及整数 C3D，以及视频和编号图片序列同步。当前版本不包含 C3D 编辑写回和力台 COP / GRF 解算。":
     "Supports Intel / MIPS float and integer C3D, with video and numbered image synchronization. C3D editing and force plate COP / GRF calculations are not included.",
-  开始查看: "Start viewing",
   关节角度: "Joint angle",
   力: "Force",
   力矩: "Moment",
@@ -269,9 +266,8 @@ export const english: Record<string, string> = {
     "Changes apply immediately and are saved on this device.",
   完成: "Done",
   调整文件面板宽度: "Resize file panel",
-  调整信息面板宽度: "Resize inspector",
   调整三维与曲线区域: "Resize 3D and signal panels",
-  "批量导出 CSV": "Export folder CSV",
+  "批量导出 CSV": "Batch export CSV",
   导出整个文件夹: "Export entire folder",
   "当前目录的全部 C3D 文件，包括未显示在搜索结果中的文件；不含子目录。":
     "Every C3D file in the current folder, including files hidden by search. Subfolders are excluded.",
@@ -296,6 +292,129 @@ export const english: Record<string, string> = {
   已准备好下载: "Ready to download",
   "没有可导出的 C3D 文件，请先打开数据文件夹。":
     "Open a folder containing C3D files first.",
+  // Tooltips and control names.
+  "1× 为采集时的真实速度": "1× is the recorded real-time speed",
+  "Vicon 帧不动，只挪动对应的视频画面，每次一个 Vicon 帧":
+    "Keeps the Vicon frame and shifts the matching video picture by one Vicon frame per step",
+  "一次选中全部图片；文件名里的数字作为帧号":
+    "Select every image at once; the number in each file name is its frame number",
+  三个面板的宽度和高度都回到初始值:
+    "Returns all three panels to their original sizes",
+  "丢弃 PTS 表，按固定 FPS 计算每张图片的时间":
+    "Discard the PTS table and time each image from a fixed FPS",
+  "主题、界面语言与面板布局": "Theme, interface language and panel layout",
+  "人物倒下或躺平时，换成另一根轴":
+    "Switch axes if the figure appears lying down",
+  "以首帧为 0 秒": "The first frame is 0 s",
+  先在列表或三维视图里选一个标记点:
+    "Select a marker in the list or the 3D view first",
+  "先打开一个 C3D 文件": "Open a C3D file first",
+  先打开一个数据文件夹: "Open a data folder first",
+  "关节角度、力、力矩、功率等模型计算结果":
+    "Model results such as joint angles, forces, moments and powers",
+  "内置的合成步行数据，没有文件时可用来熟悉界面":
+    "Built-in synthetic walking data for exploring the interface without a file",
+  "选择观察方向；“重置视角”会回到所选方向":
+    "Choose a viewing direction; Reset camera returns to it",
+  "力台、EMG、IMU 等模拟通道":
+    "Analog channels such as force plates, EMG and IMU",
+  "只读取用到的帧，大文件也不会整体载入内存":
+    "Only the frames in use are read, so large files are never loaded whole",
+  "右侧的信息、事件与参数面板":
+    "The info, events and parameters panel on the right",
+  "同时列出模型生成的节段原点和坐标轴点，例如 PELO、LFEA":
+    "Also list model-generated segment origin and axis points, such as PELO and LFEA",
+  向上轴: "Up axis",
+  回到微调之前的时间偏移: "Return to the offset from before the nudges",
+  回到所选视角的默认位置: "Return to the default position of the chosen view",
+  在三维视图中显示: "Show in the 3D view",
+  在三维视图中隐藏: "Hide in the 3D view",
+  在三维视图里显示标记点名称: "Show marker names in the 3D view",
+  "导入视频或图片序列，与三维动作逐帧对照":
+    "Import a video or image sequence and compare it with the 3D motion frame by frame",
+  已导入的素材和对齐会保留: "Imported media and its alignment are kept",
+  当前区间没有可播放的帧: "No playable frames in this range",
+  "当前时间 / 总时长": "Current time / duration",
+  循环播放: "Loop",
+  恢复完整区间: "Reset to full range",
+  "打开单个 .c3d 文件；也可以把文件拖进窗口":
+    "Open a single .c3d file, or drop one onto the window",
+  "把当前基线和时间偏移存成 JSON，以后可直接导入":
+    "Save the current baseline and offset as JSON to import later",
+  把当前帧设为观察区间的终点:
+    "Use the current frame as the end of the frame range",
+  把当前帧设为观察区间的起点:
+    "Use the current frame as the start of the frame range",
+  "把当前文件夹里的全部 C3D 导出为 CSV，打包成一个 ZIP":
+    "Export every C3D in this folder to CSV, packed into one ZIP",
+  "把当前采集的点位或模拟信号导出为 CSV":
+    "Export this recording's points or analog signals to CSV",
+  "把素材当前画面与 C3D 当前帧绑定为同一时刻":
+    "Tie the current media picture and the current C3D frame to the same instant",
+  把视图中心移到选中的标记点: "Center the view on the selected marker",
+  "拖动调整，双击恢复默认": "Drag to resize; double-click to reset",
+  "按住 Shift 一次前进 10 帧": "Hold Shift to move forward 10 frames",
+  "按住 Shift 一次后退 10 帧": "Hold Shift to move back 10 frames",
+  按标记点名称推断的肢体连线: "Body segments inferred from marker names",
+  "播到区间末尾后从头再播；点击关闭":
+    "Playback restarts at the end of the range; click to turn off",
+  "播到区间末尾后停止；点击开启循环":
+    "Playback stops at the end of the range; click to loop",
+  "播放、曲线和按区间导出都只用这段帧":
+    "Playback, signals and range exports use only these frames",
+  "操作方式、快捷键与数据约定": "Controls, shortcuts and data conventions",
+  "支持 MP4、MOV、M4V、WebM、OGV；文件只在本机读取":
+    "MP4, MOV, M4V, WebM or OGV; the file is read on this device only",
+  "收起视频面板；已导入的素材和对齐会保留":
+    "Hide the media panel; imported media and its alignment are kept",
+  "数据只在本机读取和处理，不会上传":
+    "Files are read and processed on this device and never uploaded",
+  "文件已变化，请先重新打开": "The file changed on disk; reopen it first",
+  "文件记录的事件，点击可跳到对应帧":
+    "Events recorded in the file; click one to seek to its frame",
+  "文件记录的事件，点击可跳到对应帧；再次点击收起":
+    "Events recorded in the file; click one to seek. Click again to hide",
+  文件里的原始参数组: "Original parameter groups from the file",
+  "文件里的原始参数组；再次点击收起":
+    "Original parameter groups from the file. Click again to hide",
+  "显示 {0} 分量曲线": "Show the {0} component",
+  "隐藏 {0} 分量曲线": "Hide the {0} component",
+  显示或隐藏左侧的文件与通道面板:
+    "Show or hide the files and channels panel on the left",
+  显示检查器: "Show inspector",
+  隐藏检查器: "Hide inspector",
+  更换数据文件夹: "Change data folder",
+  模型输出: "Model",
+  点击跳到这一帧: "Click to seek to this frame",
+  "用 CSV 给出每张图片的真实时间，代替固定 FPS":
+    "Give each image its true time from a CSV instead of a fixed FPS",
+  知道了: "Got it",
+  "自己找到 C3D 与素材里的同一动作，再应用对齐":
+    "Find the same movement in the C3D and the media yourself, then apply",
+  观察区间恢复为第一帧到最后一帧:
+    "Reset the frame range to the first and last frame",
+  "解除当前对齐，重新手动选择对应画面":
+    "Clear this alignment and pick the matching picture again by hand",
+  设为起点: "Set as start",
+  "识别视频里的人体动作，自动算出与 C3D 的时间偏移":
+    "Detect the body motion in the video and compute its offset from the C3D automatically",
+  调整检查器宽度: "Resize inspector",
+  贴在身体上的反光标记点: "Reflective markers placed on the body",
+  "输入原始 C3D 帧号后跳转": "Type an original C3D frame number to seek",
+  进行中的导出会在后台继续: "A running export continues in the background",
+  "选中标记点最近 1.5 秒走过的轨迹":
+    "Path of the selected marker over the last 1.5 s",
+  "选中通道、观察区间与采集摘要":
+    "Selected channel, frame range and acquisition summary",
+  "选中通道、观察区间与采集摘要；再次点击收起":
+    "Selected channel, frame range and acquisition summary. Click again to hide",
+  "选择一个文件夹，列出其中全部 .c3d 采集":
+    "Choose a folder and list every .c3d recording in it",
+  "重新扫描当前文件夹里的 .c3d 文件": "Rescan this folder for .c3d files",
+  重新识别这个试次在素材里的动作:
+    "Detect this trial's motion in the media again",
+  "隐藏曲线面板，把空间留给三维视图和视频":
+    "Hide the signal panel to give the 3D view and video more room",
   "This folder does not exist or is not mounted.":
     "This folder does not exist or is not mounted.",
 };

@@ -1,5 +1,6 @@
 import { ChevronRight, Settings2, X } from "lucide-react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import type { Acquisition, ParameterGroup, Selection } from "./types";
 import type { Playback } from "./usePlayback";
 import { selectedChannel } from "./workbench";
@@ -49,15 +50,16 @@ export function InspectorPanel({
         aria-label={t("检查器")}
       >
         {[
-          ["info", t("信息")],
-          ["events", t("事件")],
-          ["parameters", t("参数")],
-        ].map(([id, label]) => (
+          ["info", t("信息"), t("选中通道、观察区间与采集摘要")],
+          ["events", t("事件"), t("文件记录的事件，点击可跳到对应帧")],
+          ["parameters", t("参数"), t("文件里的原始参数组")],
+        ].map(([id, label, hint]) => (
           <button
             key={id}
             role="tab"
             aria-selected={inspector === id}
             className={inspector === id ? "active" : ""}
+            {...tip(hint)}
             onClick={() => setInspector(id)}
           >
             {label}
@@ -65,7 +67,8 @@ export function InspectorPanel({
         ))}
         <button
           className="close-inspector"
-          aria-label={t("隐藏信息面板")}
+          aria-label={t("隐藏检查器")}
+          {...tip(t("隐藏检查器"))}
           onClick={onClose}
         >
           <X size={13} />
@@ -129,7 +132,12 @@ export function InspectorPanel({
             </div>
           )}
           <div className="inspector-section">
-            <div className="section-label">
+            <div
+              className="section-label"
+              {...tip(t("观察区间"), {
+                note: t("播放、曲线和按区间导出都只用这段帧"),
+              })}
+            >
               <Settings2 size={13} />
               {t("观察区间")}
             </div>
@@ -162,18 +170,30 @@ export function InspectorPanel({
               </label>
             </div>
             <div className="roi-actions">
-              <button onClick={() => updateRoi(frame, roi[1])}>
-                {t("此帧设为起点")}
+              <button
+                disabled={!meta}
+                onClick={() => updateRoi(frame, roi[1])}
+                {...tip(t("把当前帧设为观察区间的起点"))}
+              >
+                {t("设为起点")}
               </button>
-              <button onClick={() => updateRoi(roi[0], frame)}>
+              <button
+                disabled={!meta}
+                onClick={() => updateRoi(roi[0], frame)}
+                {...tip(t("把当前帧设为观察区间的终点"))}
+              >
                 {t("设为终点")}
               </button>
             </div>
             <button
               className="text-button reset-roi"
+              disabled={
+                !meta || (roi[0] === 0 && roi[1] === meta.frameCount - 1)
+              }
               onClick={() => meta && updateRoi(0, meta.frameCount - 1)}
+              {...tip(t("观察区间恢复为第一帧到最后一帧"))}
             >
-              {t("重置为完整采集")}
+              {t("恢复完整区间")}
             </button>
           </div>
           <div className="inspector-section">
@@ -223,6 +243,7 @@ export function InspectorPanel({
               <button
                 key={i}
                 className={`event-row ${Math.abs(e.frame - (meta.firstFrame + frame)) < 2 ? "current" : ""}`}
+                {...tip(t("点击跳到这一帧"))}
                 onClick={() => {
                   setPlaying(false);
                   seek(e.frame - meta.firstFrame);

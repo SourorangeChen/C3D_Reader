@@ -1,4 +1,5 @@
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import { useEffect, useRef, useState } from "react";
 import { Crosshair, RotateCcw } from "lucide-react";
 import type { Acquisition } from "./types";
@@ -150,8 +151,9 @@ export function Viewer(props: Props) {
       <div className="view-actions">
         <button
           className="icon-button"
-          title={t("重置视角")}
+          type="button"
           aria-label={t("重置视角")}
+          {...tip(t("重置视角"), { note: t("回到所选视角的默认位置") })}
           onClick={() => {
             state.current?.fit(props.view);
             state.current?.render();
@@ -161,8 +163,14 @@ export function Viewer(props: Props) {
         </button>
         <button
           className="icon-button"
-          title={t("聚焦选中标记点")}
+          type="button"
           aria-label={t("聚焦选中标记点")}
+          {...tip(t("聚焦选中标记点"), {
+            note:
+              props.selected == null
+                ? t("先在列表或三维视图里选一个标记点")
+                : t("把视图中心移到选中的标记点"),
+          })}
           disabled={props.selected == null}
           onClick={() => {
             const s = state.current;

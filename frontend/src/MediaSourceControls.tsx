@@ -1,5 +1,6 @@
 import { Film, Images } from "lucide-react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import type { MediaSync } from "./useMediaSync";
 
 /** Import buttons, and FPS / frame base / PTS table for image sequences. */
@@ -9,7 +10,10 @@ export function MediaSourceControls({ media }: { media: MediaSync }) {
   return (
     <>
       <div className="media-imports">
-        <label className="button file-choice">
+        <label
+          className="button file-choice"
+          {...tip(t("支持 MP4、MOV、M4V、WebM、OGV；文件只在本机读取"))}
+        >
           <Film size={14} />
           {t("导入视频")}
           <input
@@ -22,7 +26,10 @@ export function MediaSourceControls({ media }: { media: MediaSync }) {
             }}
           />
         </label>
-        <label className="button file-choice">
+        <label
+          className="button file-choice"
+          {...tip(t("一次选中全部图片；文件名里的数字作为帧号"))}
+        >
           <Images size={14} />
           {t("导入图片序列")}
           <input
@@ -64,7 +71,10 @@ export function MediaSourceControls({ media }: { media: MediaSync }) {
               <option value="1">1</option>
             </select>
           </label>
-          <label className="button file-choice">
+          <label
+            className="button file-choice"
+            {...tip(t("用 CSV 给出每张图片的真实时间，代替固定 FPS"))}
+          >
             {t(pts ? "替换 PTS 表" : "导入 PTS 表")}
             <input
               type="file"
@@ -77,7 +87,11 @@ export function MediaSourceControls({ media }: { media: MediaSync }) {
             />
           </label>
           {pts && (
-            <button className="button" onClick={media.clearPTS}>
+            <button
+              className="button"
+              onClick={media.clearPTS}
+              {...tip(t("丢弃 PTS 表，按固定 FPS 计算每张图片的时间"))}
+            >
               {t("改用 FPS")}
             </button>
           )}

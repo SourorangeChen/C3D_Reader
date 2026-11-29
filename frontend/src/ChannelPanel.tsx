@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { Activity, Eye, EyeOff, Search, X } from "lucide-react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import type { Acquisition, Selection } from "./types";
 import { channelLists } from "./workbench";
 
@@ -51,15 +52,26 @@ export const ChannelPanel = memo(function ChannelPanel({
         aria-label={t("通道类型")}
       >
         {[
-          ["marker", t("标记点"), markerCount],
-          ["model", t("模型"), modelCount],
-          ["analog", t("模拟"), meta?.analogs.length || 0],
-        ].map(([id, label, n]) => (
+          ["marker", t("标记点"), markerCount, t("贴在身体上的反光标记点")],
+          [
+            "model",
+            t("模型输出"),
+            modelCount,
+            t("关节角度、力、力矩、功率等模型计算结果"),
+          ],
+          [
+            "analog",
+            t("模拟信号"),
+            meta?.analogs.length || 0,
+            t("力台、EMG、IMU 等模拟通道"),
+          ],
+        ].map(([id, label, n, hint]) => (
           <button
             key={id}
             role="tab"
             aria-selected={tab === id}
             className={tab === id ? "active" : ""}
+            {...tip(String(hint))}
             onClick={() => {
               setTab(String(id));
               setSearch("");
@@ -86,6 +98,7 @@ export const ChannelPanel = memo(function ChannelPanel({
           <button
             className="clear-search"
             aria-label={t("清除搜索")}
+            {...tip(t("清除搜索"))}
             onClick={() => setSearch("")}
           >
             <X size={12} />
@@ -93,7 +106,10 @@ export const ChannelPanel = memo(function ChannelPanel({
         )}
       </div>
       {tab === "marker" && (
-        <label className="virtual-toggle">
+        <label
+          className="virtual-toggle"
+          {...tip(t("同时列出模型生成的节段原点和坐标轴点，例如 PELO、LFEA"))}
+        >
           <input type="checkbox" checked={virtual} onChange={toggleVirtual} />
           {t("显示 Vicon 模型坐标点")}
         </label>
@@ -104,6 +120,9 @@ export const ChannelPanel = memo(function ChannelPanel({
               <button
                 key={p.id}
                 className={`channel-row ${selection.kind === "analog" && selection.id === p.id ? "selected" : ""}`}
+                aria-current={
+                  selection.kind === "analog" && selection.id === p.id
+                }
                 onClick={() => setSelection({ kind: "analog", id: p.id })}
               >
                 <Activity size={12} />
@@ -118,8 +137,12 @@ export const ChannelPanel = memo(function ChannelPanel({
               >
                 {p.kind === "marker" ? (
                   <button
-                    className="visibility-button"
-                    title={hidden.has(p.id) ? t("显示标记点") : t("隐藏标记点")}
+                    className={`visibility-button ${hidden.has(p.id) ? "off" : ""}`}
+                    {...tip(
+                      hidden.has(p.id)
+                        ? t("在三维视图中显示")
+                        : t("在三维视图中隐藏"),
+                    )}
                     aria-label={`${hidden.has(p.id) ? t("显示") : t("隐藏")} ${p.label}`}
                     onClick={() => toggleHidden(p.id)}
                   >
@@ -134,6 +157,9 @@ export const ChannelPanel = memo(function ChannelPanel({
                 )}
                 <button
                   className="channel-name"
+                  aria-current={
+                    selection.kind === "point" && selection.id === p.id
+                  }
                   onClick={() => pickPoint(p.id)}
                 >
                   {p.label}

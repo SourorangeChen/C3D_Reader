@@ -8,7 +8,12 @@ import {
 } from "../../frontend/src/synchronization";
 import { usePlayback, usePlaybackClock } from "../../frontend/src/usePlayback";
 
-const meta = { frameCount: 100, pointRate: 100 } as unknown as Acquisition;
+const meta = {
+  id: "trial",
+  frameCount: 100,
+  pointRate: 100,
+  points: [{ id: 0, label: "LASI", kind: "marker", unit: "mm" }],
+} as unknown as Acquisition;
 
 describe("usePlayback", () => {
   test("seeking and the observation range keep the frame inside it", () => {
@@ -105,5 +110,28 @@ describe("usePlaybackClock", () => {
       expect(result.current.frame).toBe(0);
       unmount();
     }
+  });
+  test("complete span trims only the ends and plays every frame inside", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ range: [20, 80] })),
+    );
+    const { result } = render();
+    act(() => {
+      result.current.reset(100);
+      result.current.setLoop(false);
+    });
+    act(() => result.current.setCompleteOnly(true));
+    await act(async () => {});
+    expect(result.current.playbackRange).toEqual([20, 80]);
+    expect(result.current.frame).toBe(20);
+    act(() => result.current.toggle());
+    advance(300);
+    expect(result.current.frame).toBe(50);
+    advance(1000);
+    expect(result.current.frame).toBe(80);
+    expect(result.current.playing).toBe(false);
+    act(() => result.current.setCompleteOnly(false));
+    expect(result.current.playbackRange).toEqual([0, 99]);
   });
 });

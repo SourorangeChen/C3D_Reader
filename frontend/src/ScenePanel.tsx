@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, type ReactNode } from "react";
-import { Box, Maximize2 } from "lucide-react";
+import { Box, PanelRight } from "lucide-react";
 import { usePreferences } from "./Preferences";
 import { IconButton } from "./IconButton";
+import { tip } from "./Tooltip";
 import type { Acquisition } from "./types";
 import type { useSceneOptions } from "./useSceneOptions";
 
@@ -21,6 +22,7 @@ export function ScenePanel({
   scene,
   sourceChanged,
   showMedia,
+  showInspector,
   onPick,
   onToggleInspector,
   media,
@@ -33,6 +35,7 @@ export function ScenePanel({
   scene: ReturnType<typeof useSceneOptions>;
   sourceChanged: boolean;
   showMedia: boolean;
+  showInspector: boolean;
   onPick: (id: number) => void;
   onToggleInspector: () => void;
   media: ReactNode;
@@ -52,6 +55,9 @@ export function ScenePanel({
           <Box size={14} />
           <select
             aria-label={t("视角")}
+            {...tip(t("视角"), {
+              note: t("选择观察方向；“重置视角”会回到所选方向"),
+            })}
             value={scene.view}
             onChange={(e) => scene.setView(e.target.value)}
           >
@@ -66,6 +72,7 @@ export function ScenePanel({
             className={segments ? "active" : ""}
             aria-pressed={segments}
             onClick={() => setSegments((v) => !v)}
+            {...tip(t("按标记点名称推断的肢体连线"))}
           >
             {t("连线")}
           </button>
@@ -73,6 +80,7 @@ export function ScenePanel({
             className={trails ? "active" : ""}
             aria-pressed={trails}
             onClick={() => setTrails((v) => !v)}
+            {...tip(t("选中标记点最近 1.5 秒走过的轨迹"))}
           >
             {t("轨迹")}
           </button>
@@ -80,19 +88,28 @@ export function ScenePanel({
             className={labels ? "active" : ""}
             aria-pressed={labels}
             onClick={() => setLabels((v) => !v)}
+            {...tip(t("在三维视图里显示标记点名称"))}
           >
             {t("标签")}
           </button>
           <select
-            aria-label={t("地面向上轴")}
+            aria-label={t("向上轴")}
+            {...tip(t("向上轴"), {
+              note: t("人物倒下或躺平时，换成另一根轴"),
+            })}
             value={scene.up}
             onChange={(e) => scene.setUp(e.target.value as "Z" | "Y")}
           >
             <option value="Z">Z ↑</option>
             <option value="Y">Y ↑</option>
           </select>
-          <IconButton label={t("切换信息面板")} onClick={onToggleInspector}>
-            <Maximize2 size={13} />
+          <IconButton
+            label={showInspector ? t("隐藏检查器") : t("显示检查器")}
+            note={t("右侧的信息、事件与参数面板")}
+            active={showInspector}
+            onClick={onToggleInspector}
+          >
+            <PanelRight size={14} />
           </IconButton>
         </div>
       </div>

@@ -1,12 +1,42 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { MediaClock } from "./synchronization";
-import type { Acquisition } from "./types";
+import { api, type Acquisition } from "./types";
 import {
   clampFrame,
+  completeMarkerIds,
+  intersectRange,
   observationRange,
   playbackFrame,
   type FrameRange,
 } from "./workbench";
+
+type Span = { meta: Acquisition; range: FrameRange | null };
+
+// First and last frame where most markers are present, fetched once per
+// acquisition the first time complete-only playback is turned on.
+function useCompleteSpan(meta: Acquisition | null, enabled: boolean) {
+  const [loaded, setLoaded] = useState<Span | null>(null);
+  const [failed, setFailed] = useState<Acquisition | null>(null);
+  const ready = !!meta && loaded?.meta === meta;
+  useEffect(() => {
+    if (!meta || !enabled || ready) return;
+    let stale = false;
+    const ids = completeMarkerIds(meta.points).join(",");
+    api<{ range: FrameRange | null }>(
+      `/api/files/${meta.id}/complete?ids=${ids}`,
+    )
+      .then(({ range }) => !stale && setLoaded({ meta, range }))
+      .catch(() => !stale && setFailed(meta));
+    return () => {
+      stale = true;
+    };
+  }, [meta, enabled, ready]);
+  return {
+    span: ready ? loaded.range : null,
+    ready,
+    failed: !!meta && failed === meta,
+  };
+}
 
 // Current frame, observation range and playback settings. Synchronized media
 // replaces the observation range with its own coverage while it drives time.
@@ -16,7 +46,27 @@ export function usePlayback(meta: Acquisition | null, mediaClock: MediaClock) {
   const [speed, setSpeed] = useState(1);
   const [loop, setLoop] = useState(true);
   const [roi, setRoi] = useState<FrameRange>([0, 0]);
-  const playbackRange = mediaClock.mode ? mediaClock.range : roi;
+  const [completeOnly, setCompleteOnly] = useState(false);
+  const complete = useCompleteSpan(meta, completeOnly);
+  // Complete-only playback trims the observation range to the span where most
+  // markers are present; every frame inside it still plays.
+  const completeActive = completeOnly && !mediaClock.mode;
+  // While the span loads nothing plays; if it cannot be read, the whole
+  // range does.
+  const trimmed = useMemo(
+    () =>
+      !completeActive || complete.failed
+        ? roi
+        : complete.ready
+          ? complete.span && intersectRange(roi, complete.span)
+          : null,
+    [completeActive, complete.failed, complete.ready, complete.span, roi],
+  );
+  const playbackRange = mediaClock.mode ? mediaClock.range : trimmed;
+  // Turning complete-only playback on moves the frame into the span.
+  useEffect(() => {
+    if (completeActive && trimmed) setFrame((f) => clampFrame(f, trimmed));
+  }, [completeActive, trimmed]);
 
   const reset = useCallback((frameCount: number) => {
     setPlaying(false);
@@ -64,6 +114,11 @@ export function usePlayback(meta: Acquisition | null, mediaClock: MediaClock) {
     setLoop,
     roi,
     playbackRange,
+    completeOnly,
+    setCompleteOnly,
+    completeSpan: complete.span,
+    completeReady: complete.ready,
+    completeFailed: complete.failed,
     reset,
     seek,
     advanceMediaFrame,

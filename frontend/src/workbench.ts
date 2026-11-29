@@ -51,6 +51,30 @@ export function defaultSelection(points: Point[]): Selection {
 export const virtualPointIds = (points: Point[]) =>
   new Set(points.filter(isVirtual).map((p) => p.id));
 
+// Markers that decide where complete-only playback starts and ends: labelled,
+// non-virtual markers. Unlabelled Vicon points ("*12") come and go and would
+// keep most frames below the threshold.
+export function completeMarkerIds(points: Point[]) {
+  return points
+    .filter(
+      (p) =>
+        p.kind === "marker" &&
+        !isVirtual(p) &&
+        !/^\*\d*$/.test(p.label.split(":").at(-1) || ""),
+    )
+    .map((p) => p.id);
+}
+
+// Overlap of two frame ranges, or null when they do not meet.
+export function intersectRange(
+  [a0, a1]: FrameRange,
+  [b0, b1]: FrameRange,
+): FrameRange | null {
+  const low = Math.max(a0, b0),
+    high = Math.min(a1, b1);
+  return low <= high ? [low, high] : null;
+}
+
 export function toggled(set: Set<number>, id: number) {
   const next = new Set(set);
   if (next.has(id)) next.delete(id);

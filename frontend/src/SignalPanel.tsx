@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Activity } from "lucide-react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import { SignalPlot } from "./SignalPlot";
 import type { Acquisition, SeriesData, Selection } from "./types";
 
@@ -45,6 +46,11 @@ export function SignalPanel({
                 key={a}
                 className={axes[i] ? "active" : ""}
                 aria-pressed={axes[i]}
+                {...tip(
+                  axes[i]
+                    ? t("隐藏 {0} 分量曲线", [a])
+                    : t("显示 {0} 分量曲线", [a]),
+                )}
                 style={
                   { "--axis-color": AXIS_COLORS[i] } as React.CSSProperties
                 }
@@ -57,7 +63,7 @@ export function SignalPanel({
               </button>
             ))
           ) : (
-            <span>{series?.sampleRate} Hz</span>
+            <span {...tip(t("采样率"))}>{series?.sampleRate} Hz</span>
           )}
         </div>
       </div>

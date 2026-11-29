@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { IconButton } from "./IconButton";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import { trialSharingLabel, type TrainingState } from "./trainingSession";
 import { formatBytes, type Library } from "./types";
 
@@ -38,13 +39,19 @@ export const FilePanel = memo(function FilePanel({
       <div className="panel-heading">
         <h2>{t("采集文件")}</h2>
         <span>{library?.files.length || 0}</span>
-        <IconButton label={t("刷新文件夹")} onClick={onRefresh}>
+        <IconButton
+          label={t("刷新文件夹")}
+          note={t("重新扫描当前文件夹里的 .c3d 文件")}
+          onClick={onRefresh}
+        >
           <RefreshCw size={13} />
         </IconButton>
       </div>
       <button
         className="folder-label"
-        title={library?.folder || t("未选择文件夹")}
+        {...tip(t("更换数据文件夹"), {
+          note: library?.folder || t("未选择文件夹"),
+        })}
         onClick={openFolder}
       >
         <FolderOpen size={14} />
@@ -72,11 +79,13 @@ export const FilePanel = memo(function FilePanel({
             <button
               className={`file-row ${selectedId === f.id ? "selected" : ""}`}
               key={f.id}
+              aria-current={selectedId === f.id}
+              {...tip(f.name, { note: formatBytes(f.size) })}
               onClick={() => void openFile(f.id)}
             >
               <File size={13} />
               <span>{f.name}</span>
-              <small title={formatBytes(f.size)}>
+              <small>
                 {(() => {
                   const trial = training.result?.trials.find(
                     (trial) => trial.acquisition.id === f.id,
@@ -105,6 +114,8 @@ export const FilePanel = memo(function FilePanel({
       </div>
       <button
         className={`demo-row ${selectedId === "demo" ? "selected" : ""}`}
+        aria-current={selectedId === "demo"}
+        {...tip(t("内置的合成步行数据，没有文件时可用来熟悉界面"))}
         onClick={() => void openFile("demo")}
       >
         <Activity size={13} />
@@ -115,6 +126,11 @@ export const FilePanel = memo(function FilePanel({
         className="batch-export-button"
         onClick={onBatch}
         disabled={!library?.folder}
+        {...tip(
+          library?.folder
+            ? t("把当前文件夹里的全部 C3D 导出为 CSV，打包成一个 ZIP")
+            : t("先打开一个数据文件夹"),
+        )}
       >
         <Download size={13} /> {t("批量导出 CSV")}
       </button>

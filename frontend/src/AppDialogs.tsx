@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import { SettingsPanel } from "./SettingsPanel";
 import { FolderForm } from "./FolderForm";
 import { HelpContent } from "./HelpContent";
@@ -12,7 +13,7 @@ export type AppModal = "folder" | "help" | "export" | "settings" | "batch";
 const TITLES: Record<Exclude<AppModal, "batch">, string> = {
   folder: "打开本地数据文件夹",
   settings: "设置",
-  export: "导出信号数据",
+  export: "导出 CSV",
   help: "C3D Reader 使用帮助",
 };
 
@@ -71,7 +72,8 @@ export function AppDialogs({
               <h2 id="dialog-title">{t(TITLES[modal])}</h2>
               <button
                 className="icon-button"
-                aria-label={t("关闭窗口")}
+                aria-label={t("关闭")}
+                {...tip(t("关闭"), { keys: "Esc" })}
                 onClick={onClose}
               >
                 <X size={17} />

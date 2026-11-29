@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X, Upload, Download } from "lucide-react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import type { Acquisition, Selection } from "./types";
 import { readAlignment, timestampBaseline } from "./synchronization";
 import type {
@@ -67,6 +68,7 @@ export function SyncSettings(props: Props) {
         <button
           className="icon-button"
           aria-label={t("关闭")}
+          {...tip(t("关闭"))}
           onClick={props.onClose}
         >
           <X size={18} />
@@ -129,7 +131,11 @@ export function SyncSettings(props: Props) {
         >
           {t("应用时间偏移")}
         </button>
-        <button className="button" onClick={props.onExport}>
+        <button
+          className="button"
+          onClick={props.onExport}
+          {...tip(t("把当前基线和时间偏移存成 JSON，以后可直接导入"))}
+        >
           <Download size={14} />
           {t("保存当前对齐")}
         </button>

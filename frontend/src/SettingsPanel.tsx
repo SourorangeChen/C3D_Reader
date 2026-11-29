@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { defaultLayout, usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 
 // Theme, interface language and layout reset. Changes save immediately.
 export function SettingsPanel({ onClose }: { onClose: () => void }) {
@@ -44,6 +45,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
         <button
           className="button"
           onClick={() => updatePreferences({ layout: defaultLayout })}
+          {...tip(t("三个面板的宽度和高度都回到初始值"))}
         >
           <RefreshCw size={14} />
           {t("恢复默认布局")}

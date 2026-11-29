@@ -349,7 +349,7 @@ test("video anchors, seeks and drives Vicon playback from its own media clock", 
   expect(Number(await frame.inputValue())).toBeGreaterThanOrEqual(11);
   expect(Number(await frame.inputValue())).toBeLessThanOrEqual(31);
   await page.getByRole("button", { name: "暂停", exact: true }).click();
-  await page.getByRole("button", { name: "循环", exact: true }).click();
+  await page.getByRole("button", { name: "循环播放", exact: true }).click();
   await page.getByRole("button", { name: "播放", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "播放", exact: true }),

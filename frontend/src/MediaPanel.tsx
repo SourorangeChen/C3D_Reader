@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { Film, X, Maximize2, Minimize2, Play, Pause } from "lucide-react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import type { Selection } from "./types";
 import { SyncSettings } from "./SyncSettings";
 import { ComparisonControls } from "./ComparisonControls";
@@ -85,12 +86,14 @@ export function MediaPanel(props: Props) {
         )}
       <div className="media-heading">
         <Film size={15} />
-        <strong title={sourceName}>{sourceName}</strong>
+        <strong {...tip(sourceName)}>{sourceName}</strong>
         {props.expanded && synced && (
           <button
             className="icon-button"
             aria-label={t(props.playing ? "暂停视频" : "播放视频")}
-            title={t(props.playing ? "暂停视频" : "播放视频")}
+            {...tip(t(props.playing ? "暂停视频" : "播放视频"), {
+              keys: "Space",
+            })}
             onClick={() => props.onPlaying(!props.playing)}
           >
             {props.playing ? <Pause size={15} /> : <Play size={15} />}
@@ -100,7 +103,12 @@ export function MediaPanel(props: Props) {
           <button
             className="icon-button"
             aria-label={t(props.expanded ? "还原视频" : "放大视频")}
-            title={t(props.expanded ? "还原视频（Esc）" : "放大视频")}
+            {...tip(t(props.expanded ? "还原视频" : "放大视频"), {
+              keys: props.expanded ? "Esc" : undefined,
+              note: props.expanded
+                ? undefined
+                : t("隐藏曲线面板，把空间留给三维视图和视频"),
+            })}
             aria-pressed={props.expanded}
             onClick={() => props.onExpanded(!props.expanded)}
           >
@@ -110,6 +118,9 @@ export function MediaPanel(props: Props) {
         <button
           className="icon-button"
           aria-label={t("关闭视频面板")}
+          {...tip(t("关闭视频面板"), {
+            note: t("已导入的素材和对齐会保留"),
+          })}
           onClick={() => {
             props.onPlaying(false);
             props.onClose();
@@ -131,6 +142,7 @@ export function MediaPanel(props: Props) {
               className="button"
               disabled={!media.ready || props.blocked}
               onClick={media.recheck}
+              {...tip(t("重新识别这个试次在素材里的动作"))}
             >
               {t("重新检查当前试次")}
             </button>

@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { ChevronRight, Download, Film, RefreshCw, X } from "lucide-react";
 import { usePreferences } from "./Preferences";
+import { tip } from "./Tooltip";
 import { formatBytes } from "./types";
 import type { Acquisition } from "./types";
 
@@ -39,6 +40,13 @@ export const TrialHeader = memo(function TrialHeader({
             disabled={!meta}
             aria-pressed={showMedia}
             onClick={onToggleMedia}
+            {...tip(
+              !meta
+                ? t("先打开一个 C3D 文件")
+                : showMedia
+                  ? t("收起视频面板；已导入的素材和对齐会保留")
+                  : t("导入视频或图片序列，与三维动作逐帧对照"),
+            )}
           >
             <Film size={14} />
             {t("视频同步")}
@@ -47,6 +55,13 @@ export const TrialHeader = memo(function TrialHeader({
             className="button primary export-button"
             disabled={!meta || sourceChanged}
             onClick={onExport}
+            {...tip(
+              !meta
+                ? t("先打开一个 C3D 文件")
+                : sourceChanged
+                  ? t("文件已变化，请先重新打开")
+                  : t("把当前采集的点位或模拟信号导出为 CSV"),
+            )}
           >
             <Download size={14} />
             <span>{t("导出 CSV")}</span>
@@ -70,7 +85,12 @@ export const TrialHeader = memo(function TrialHeader({
           <strong>{meta?.duration.toFixed(2) ?? "—"}</strong>
           {t("s 时长")}
         </span>
-        <span className="storage-note">
+        <span
+          className="storage-note"
+          {...tip(
+            meta && !demo ? t("只读取用到的帧，大文件也不会整体载入内存") : "",
+          )}
+        >
           {demo
             ? t("合成数据")
             : meta
@@ -106,7 +126,9 @@ export function ErrorBanner({
       {error ? (
         <button
           className="icon-button"
+          type="button"
           aria-label={t("关闭错误提示")}
+          {...tip(t("关闭错误提示"))}
           onClick={onDismiss}
         >
           <X size={14} />

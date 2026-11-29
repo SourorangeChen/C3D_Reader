@@ -1,6 +1,7 @@
 import { usePreferences } from "./Preferences";
 import { defaultLayout } from "./Preferences";
 import { PanelDivider } from "./PanelDivider";
+import { TooltipLayer } from "./Tooltip";
 import { AppHeader } from "./AppHeader";
 import { WorkspaceRail } from "./WorkspaceRail";
 import { FilePanel } from "./FilePanel";
@@ -364,6 +365,7 @@ export default function App() {
               scene={scene}
               sourceChanged={sourceChanged}
               showMedia={showMedia}
+              showInspector={showInspector}
               onPick={pickPoint}
               onToggleInspector={toggleInspector}
               media={
@@ -441,11 +443,12 @@ export default function App() {
             playback={playback}
             sourceChanged={sourceChanged}
             togglePlay={togglePlay}
+            videoDriven={!!mediaClock.mode}
           />
         </main>
         <aside className="inspector" aria-label={t("采集检查器")}>
           <PanelDivider
-            label={t("调整信息面板宽度")}
+            label={t("调整检查器宽度")}
             orientation="vertical"
             value={layout.inspector}
             min={200}
@@ -477,6 +480,7 @@ export default function App() {
         demo={meta?.id === "demo"}
         name={meta?.name}
       />
+      <TooltipLayer />
       <AppDialogs
         modal={modal}
         onClose={closeModal}

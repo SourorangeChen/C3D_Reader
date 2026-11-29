@@ -305,6 +305,22 @@ class Acquisition:
         residual = np.where(valid, residual, -1)
         return xyz, residual
 
+    def complete_span(self, ids, coverage=0.9, chunk=4000):
+        """Inclusive [first, last] frames where at least `coverage` of the points
+        in `ids` are present, or None. Only the ends are trimmed: frames in
+        between stay even when markers drop out there."""
+        ids = list(ids)
+        if not ids:
+            return [0, self.count - 1]
+        needed = max(1, math.ceil(coverage * len(ids) - 1e-9))
+        enough = np.empty(self.count, dtype=bool)
+        for lo in range(0, self.count, chunk):
+            raw = self.data["points"][lo : lo + chunk, ids]
+            ok = (raw[..., 3] >= 0) & np.isfinite(raw).all(axis=-1)
+            enough[lo : lo + chunk] = ok.sum(axis=1) >= needed
+        frames = np.flatnonzero(enough)
+        return [int(frames[0]), int(frames[-1])] if len(frames) else None
+
     def analog(self, channel, start, stop):
         raw = self.data["analog"][start:stop, :, channel].astype(np.float64).reshape(-1)
         return (raw - self.offsets[channel]) * self.scales[channel]

@@ -37,6 +37,8 @@ export const WorkspaceRail = memo(function WorkspaceRail({
         <div className="rail-side rail-side-left">
           <IconButton
             label={t("文件与通道")}
+            note={t("显示或隐藏左侧的文件与通道面板")}
+            side="right"
             onClick={onToggleLibrary}
             active={showLibrary}
           >
@@ -52,6 +54,8 @@ export const WorkspaceRail = memo(function WorkspaceRail({
         >
           <IconButton
             label={t("采集信息")}
+            note={t("选中通道、观察区间与采集摘要；再次点击收起")}
+            side="right"
             onClick={() => onInspector("info")}
             active={showInspector && inspector === "info"}
           >
@@ -59,6 +63,8 @@ export const WorkspaceRail = memo(function WorkspaceRail({
           </IconButton>
           <IconButton
             label={t("事件列表")}
+            note={t("文件记录的事件，点击可跳到对应帧；再次点击收起")}
+            side="right"
             onClick={() => onInspector("events")}
             active={showInspector && inspector === "events"}
           >
@@ -66,6 +72,8 @@ export const WorkspaceRail = memo(function WorkspaceRail({
           </IconButton>
           <IconButton
             label={t("C3D 参数")}
+            note={t("文件里的原始参数组；再次点击收起")}
+            side="right"
             onClick={() => onInspector("parameters")}
             active={showInspector && inspector === "parameters"}
           >
@@ -74,10 +82,20 @@ export const WorkspaceRail = memo(function WorkspaceRail({
         </div>
       </div>
       <div className="rail-bottom">
-        <IconButton label={t("设置")} onClick={onSettings}>
+        <IconButton
+          label={t("设置")}
+          note={t("主题、界面语言与面板布局")}
+          side="right"
+          onClick={onSettings}
+        >
           <Settings2 size={18} />
         </IconButton>
-        <IconButton label={t("使用帮助")} onClick={onHelp}>
+        <IconButton
+          label={t("使用帮助")}
+          note={t("操作方式、快捷键与数据约定")}
+          side="right"
+          onClick={onHelp}
+        >
           <CircleHelp size={18} />
         </IconButton>
       </div>
