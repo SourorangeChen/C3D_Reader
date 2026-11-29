@@ -1,10 +1,16 @@
-import type { ReactNode } from "react";
+import { Suspense, lazy, useEffect, type ReactNode } from "react";
 import { Box, Maximize2 } from "lucide-react";
 import { usePreferences } from "./Preferences";
 import { IconButton } from "./IconButton";
-import { Viewer } from "./Viewer";
 import type { Acquisition } from "./types";
 import type { useSceneOptions } from "./useSceneOptions";
+
+// three.js is most of the bundle, so the viewer loads in its own chunk. It
+// starts loading as soon as the panel mounts, before any file is opened.
+const loadViewer = () => import("./Viewer");
+const Viewer = lazy(() =>
+  loadViewer().then((module) => ({ default: module.Viewer })),
+);
 
 /** 3D view with its toolbar and legend; `media` is the docked video panel. */
 export function ScenePanel({
@@ -32,6 +38,9 @@ export function ScenePanel({
   media: ReactNode;
 }) {
   const { t } = usePreferences();
+  useEffect(() => {
+    void loadViewer();
+  }, []);
   const { segments, setSegments, trails, setTrails, labels, setLabels } = scene;
   return (
     <section
@@ -89,19 +98,25 @@ export function ScenePanel({
       </div>
       <div className={`scene-content ${showMedia && meta ? "has-media" : ""}`}>
         {meta ? (
-          <Viewer
-            meta={meta}
-            frame={frame}
-            points={points}
-            selected={selected}
-            hidden={scene.hidden}
-            segments={segments}
-            trails={trails && !sourceChanged}
-            labels={labels}
-            view={scene.view}
-            up={scene.up}
-            onSelect={onPick}
-          />
+          <Suspense
+            fallback={
+              <div className="viewer-placeholder">{t("正在加载 3D 视图…")}</div>
+            }
+          >
+            <Viewer
+              meta={meta}
+              frame={frame}
+              points={points}
+              selected={selected}
+              hidden={scene.hidden}
+              segments={segments}
+              trails={trails && !sourceChanged}
+              labels={labels}
+              view={scene.view}
+              up={scene.up}
+              onSelect={onPick}
+            />
+          </Suspense>
         ) : (
           <div className="viewer-placeholder">
             {t("选择一个 C3D 文件开始查看")}

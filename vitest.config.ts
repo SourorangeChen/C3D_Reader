@@ -1,6 +1,7 @@
 import { defineConfig } from "vitest/config";
 
-// Unit tests for pure frontend logic run in Node. Browser and Electron
+// Unit tests run in Node; hook tests opt into jsdom with a
+// `// @vitest-environment jsdom` comment. Browser and Electron
 // behavior stays in Playwright (tests/*.spec.ts, tests/desktop).
 export default defineConfig({
   test: {

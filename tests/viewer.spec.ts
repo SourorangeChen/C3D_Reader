@@ -252,6 +252,36 @@ test("play retries a network failure and the English recovery action fits a narr
   expect(attempts).toBe(2);
 });
 
+test("crossing a block boundary reuses the prefetch already in flight", async ({
+  page,
+}) => {
+  const requests = new Map<string, number>();
+  let releaseBlock!: () => void;
+  const blockReleased = new Promise<void>((resolve) => {
+    releaseBlock = resolve;
+  });
+  await page.route(/\/frames\?/, async (route) => {
+    const start = new URL(route.request().url()).searchParams.get("start")!;
+    requests.set(start, (requests.get(start) ?? 0) + 1);
+    if (start === "500") await blockReleased;
+    await route.continue();
+  });
+  await page.reload();
+  await expect.poll(() => requests.get("500")).toBe(1);
+  await page
+    .getByRole("spinbutton", { name: "当前帧", exact: true })
+    .fill("600");
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  releaseBlock();
+  await expect(page.locator(".coordinate-values")).toContainText("当前帧有效");
+  expect(requests.get("500")).toBe(1);
+});
+
 test("a changed source invalidates cached frames until its metadata is reopened", async ({
   page,
 }) => {

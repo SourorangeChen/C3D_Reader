@@ -12,8 +12,6 @@ import {
   indexImages,
   isImage,
   isVideo,
-  nearestSample,
-  readImagePTS,
   saveJSON,
 } from "./synchronization";
 import type { MediaClock, SyncMapping } from "./synchronization";
@@ -26,6 +24,9 @@ import {
 } from "./trainingSession";
 import { desktop } from "./desktop";
 import { useVideoTiming } from "./useVideoTiming";
+import { useMediaSeek } from "./useMediaSeek";
+import { useMediaExpansion } from "./useMediaExpansion";
+import { useImageTiming } from "./useImageTiming";
 import {
   acquisitionKey,
   type MediaAsset,
@@ -34,14 +35,10 @@ import {
 import { errorMessage } from "./errors";
 import {
   anchorMapping,
-  clampViconFrame,
   EMPTY_MAPPING,
   imageAtTime,
-  imageSamplePeriod,
-  imageSampleTimes,
   mediaBounds,
   mediaIdentity as identify,
-  mediaSeekTarget,
   nudgeMapping,
   reuseNotice as reuseCopy,
   syncExport,
@@ -109,18 +106,10 @@ export function useMediaSync(props: MediaSyncOptions) {
     initial.saved?.mapping ?? EMPTY_MAPPING,
   );
   const [origin, setOrigin] = useState(initial.setup?.origin ?? 0);
-  const [fps, setFPS] = useState(initial.setup?.fps ?? "");
-  const [frameBase, setFrameBase] = useState(initial.setup?.frameBase ?? "0");
-  const [pts, setPTS] = useState<number[] | null>(initial.setup?.pts ?? null);
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewTime, setPreviewTime] = useState(0);
   const [settings, setSettings] = useState(false);
   const [error, setError] = useState("");
-  const [mediaSeek, setMediaSeek] = useState<{
-    frame: number;
-    time: number;
-    imageIndex?: number;
-  } | null>(null);
   const [beforeNudge, setBeforeNudge] = useState<SyncMapping | null>(null);
   const video = useRef<HTMLVideoElement>(null);
   const timing = useVideoTiming(
@@ -128,6 +117,18 @@ export function useMediaSync(props: MediaSyncOptions) {
     video,
   );
   const readVersion = useRef(0);
+  const imageTiming = useImageTiming({
+    asset,
+    initial: initial.setup,
+    readVersion,
+    onRetime: () => {
+      props.onPlaying(false);
+      setEnabled(false);
+      setAutoEnabled(true);
+    },
+    setError,
+  });
+  const { fps, frameBase, pts, imageTimes, imagePeriod } = imageTiming;
   useEffect(() => {
     if (!asset) return;
     const setup = { asset, fps, frameBase, pts, origin, subjectX };
@@ -155,14 +156,6 @@ export function useMediaSync(props: MediaSyncOptions) {
   // Timing of the material and where the current C3D frame falls in it.
   const offset = mapping.baseline + mapping.lag;
   const sourceTime = offset + props.frame / props.meta.pointRate;
-  const imageTimes = useMemo(
-    () => imageSampleTimes(asset, pts, fps, frameBase),
-    [asset, pts, fps, frameBase],
-  );
-  const imagePeriod = useMemo(
-    () => imageSamplePeriod(asset, pts, fps),
-    [asset, pts, fps],
-  );
   const { ready, firstTime, lastTime } = mediaBounds(
     asset,
     duration,
@@ -186,43 +179,52 @@ export function useMediaSync(props: MediaSyncOptions) {
     ],
   );
   const synced = enabled && ready && !props.blocked;
-  useEffect(() => {
-    if (props.playing && synced && asset) props.onExpanded(true);
-  }, [props.playing, synced, asset, props.onExpanded]);
-  useEffect(() => () => props.onExpanded(false), [props.onExpanded]);
-  useEffect(() => {
-    if (!props.expanded) return;
-    const restore = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !settings && !event.defaultPrevented) {
-        props.onExpanded(false);
-        event.preventDefault();
-      }
-    };
-    window.addEventListener("keydown", restore);
-    return () => window.removeEventListener("keydown", restore);
-  }, [props.expanded, props.onExpanded, settings]);
+  useMediaExpansion({
+    expanded: props.expanded,
+    onExpanded: props.onExpanded,
+    playingSynced: props.playing && synced && !!asset,
+    settingsOpen: settings,
+  });
   const outOfRange =
     synced && (sourceTime < firstTime - 1e-8 || sourceTime > lastTime + 1e-8);
   const sample = imageAtTime(asset, imageTimes, imagePeriod, sourceTime);
   const nearest = sample.nearest;
   const missingImage = synced && sample.missing;
-  const activeSeek =
-    !props.playing && mediaSeek?.frame === props.frame ? mediaSeek : null;
-  useEffect(() => {
-    if (props.playing || mediaSeek?.frame !== props.frame) setMediaSeek(null);
-  }, [props.playing, props.frame]);
-  const imageIndex = synced
-    ? (activeSeek?.imageIndex ?? nearest)
-    : previewIndex;
+  const stopPlayback = () => {
+    props.onPlaying(false);
+    video.current?.pause();
+  };
+  const seek = useMediaSeek({
+    meta: props.meta,
+    asset,
+    video,
+    timing,
+    imageTimes,
+    frame: props.frame,
+    playing: props.playing,
+    blocked: props.blocked,
+    roi: props.roi,
+    ready,
+    synced,
+    range,
+    firstTime,
+    lastTime,
+    offset,
+    origin,
+    nearest,
+    previewIndex,
+    setPreviewIndex,
+    setPreviewTime,
+    setError,
+    stopPlayback,
+    onFrame: props.onFrame,
+  });
+  const { imageIndex } = seek;
   const imageFile =
     asset?.kind === "images" && !outOfRange && !missingImage
       ? asset.frames[imageIndex]?.file
       : undefined;
 
-  const stopPlayback = () => {
-    props.onPlaying(false);
-    video.current?.pause();
-  };
   const importFiles = (files: File[]) => {
     if (!files.length) return;
     setError("");
@@ -251,14 +253,12 @@ export function useMediaSync(props: MediaSyncOptions) {
       setReusingMedia(false);
       setAutoEnabled(true);
       setMethod(desktop?.startAutoAlignment ? "auto" : "manual");
-      setPTS(null);
-      setFrameBase("0");
-      setFPS("");
+      imageTiming.reset();
       setPreviewIndex(0);
       setPreviewTime(0);
       setOrigin(0);
       setMapping(EMPTY_MAPPING);
-      setMediaSeek(null);
+      seek.clear();
       setBeforeNudge(null);
     } catch (e) {
       setError(errorMessage(e));
@@ -302,7 +302,7 @@ export function useMediaSync(props: MediaSyncOptions) {
     range,
     offset,
     origin,
-    pausedMediaTime: activeSeek?.time,
+    pausedMediaTime: seek.active?.time,
     onFrame: props.onFrame,
     onPlaying: props.onPlaying,
     onError: setError,
@@ -412,7 +412,7 @@ export function useMediaSync(props: MediaSyncOptions) {
     if (value.source !== "auto") switchToManual();
     stopPlayback();
     setMapping(value);
-    setMediaSeek(null);
+    seek.clear();
     setBeforeNudge(null);
     setEnabled(true);
     setError("");
@@ -458,45 +458,6 @@ export function useMediaSync(props: MediaSyncOptions) {
     if (beforeNudge) apply(beforeNudge);
   };
 
-  // Image-sequence timing: FPS and frame base, or a PTS table.
-  const retime = () => {
-    props.onPlaying(false);
-    setEnabled(false);
-    setAutoEnabled(true);
-  };
-  const changeFPS = (value: string) => {
-    retime();
-    setFPS(value);
-  };
-  const changeFrameBase = (value: string) => {
-    retime();
-    setFrameBase(value);
-  };
-  const clearPTS = () => {
-    retime();
-    setPTS(null);
-  };
-  const importPTS = async (file?: File) => {
-    if (!file || asset?.kind !== "images") return;
-    const version = readVersion.current;
-    try {
-      if (file.size > 20_000_000)
-        throw new Error("时间表过大，请只保留当前录制。");
-      const times = readImagePTS(
-        await file.text(),
-        asset.frames,
-        Number(frameBase),
-      );
-      if (version !== readVersion.current) return;
-      props.onPlaying(false);
-      setEnabled(false);
-      setPTS(times);
-      setAutoEnabled(true);
-      setError("");
-    } catch (e) {
-      if (version === readVersion.current) setError(errorMessage(e));
-    }
-  };
   const mediaIdentity = useMemo(
     () => identify(asset, imageTimes),
     [asset, imageTimes],
@@ -514,66 +475,6 @@ export function useMediaSync(props: MediaSyncOptions) {
         imageTimes,
       }),
     );
-  };
-
-  // Seeking from the comparison toolbar.
-  const seekVicon = (rawFrame: number) => {
-    if (props.blocked) return;
-    stopPlayback();
-    setMediaSeek(null);
-    props.onFrame(clampViconFrame(rawFrame, props.meta.firstFrame, props.roi));
-  };
-  const seekMedia = (time: number, index?: number) => {
-    if (!ready || props.blocked || !Number.isFinite(time)) return;
-    const target = mediaSeekTarget(time, {
-      firstTime,
-      lastTime,
-      offset,
-      rate: props.meta.pointRate,
-      synced,
-      range,
-    });
-    if ("error" in target) {
-      setError(target.error);
-      return;
-    }
-    stopPlayback();
-    if (synced) {
-      setMediaSeek({
-        frame: target.frame,
-        time: time - origin,
-        imageIndex: index,
-      });
-      props.onFrame(target.frame);
-    }
-    if (asset?.kind === "video" && video.current) {
-      video.current.currentTime = time - origin;
-      setPreviewTime(time - origin);
-    } else {
-      setPreviewIndex(index ?? nearestSample(imageTimes, time));
-    }
-    setError("");
-  };
-  const seekMediaFrame = (rawFrame: number) => {
-    if (!Number.isSafeInteger(rawFrame)) return;
-    if (asset?.kind === "video") {
-      if (rawFrame < 0 || rawFrame >= timing.times.length) return;
-      seekMedia(timing.times[rawFrame] + origin + 0.000001);
-    } else if (asset?.kind === "images") {
-      const index = asset.frames.findIndex((item) => item.frame === rawFrame);
-      if (index < 0) {
-        setError("此帧号没有对应图片。");
-        return;
-      }
-      seekMedia(imageTimes[index], index);
-    }
-  };
-  const stepMedia = (direction: number) => {
-    if (asset?.kind === "video") seekMediaFrame(timing.frame + direction);
-    else if (asset?.kind === "images") {
-      const next = asset.frames[imageIndex + direction];
-      if (next) seekMediaFrame(next.frame);
-    }
   };
 
   // Media element events.
@@ -654,10 +555,10 @@ export function useMediaSync(props: MediaSyncOptions) {
       ? trainingCopy(training, trainingTrial, recognizing)
       : ([""] as [string]),
     importFiles,
-    importPTS,
-    changeFPS,
-    changeFrameBase,
-    clearPTS,
+    importPTS: imageTiming.importPTS,
+    changeFPS: imageTiming.changeFPS,
+    changeFrameBase: imageTiming.changeFrameBase,
+    clearPTS: imageTiming.clearPTS,
     runTraining,
     chooseAutomatic,
     editManually,
@@ -668,10 +569,10 @@ export function useMediaSync(props: MediaSyncOptions) {
     nudge,
     undoNudge,
     exportMapping,
-    seekVicon,
-    seekMedia,
-    seekMediaFrame,
-    stepMedia,
+    seekVicon: seek.seekVicon,
+    seekMedia: seek.seekMedia,
+    seekMediaFrame: seek.seekMediaFrame,
+    stepMedia: seek.stepMedia,
     videoLoaded,
     videoFailed,
   };

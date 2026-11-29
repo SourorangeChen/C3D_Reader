@@ -126,6 +126,7 @@ export const english: Record<string, string> = {
   地面向上轴: "Up axis",
   切换信息面板: "Toggle inspector",
   "选择一个 C3D 文件开始查看": "Choose a C3D file to begin",
+  "正在加载 3D 视图…": "Loading 3D view…",
   左侧标记点: "Left markers",
   "右侧 / 其他": "Right / Other",
   "{0} 块力台轮廓 · ": "{0} force plate outlines · ",

@@ -8,5 +8,11 @@ export default defineConfig({
     port: 5173,
     proxy: { "/api": "http://127.0.0.1:8000" },
   },
-  build: { outDir: "dist", emptyOutDir: true },
+  build: {
+    outDir: "dist",
+    emptyOutDir: true,
+    // The lazily loaded Viewer chunk is three.js itself (~565 kB) and cannot
+    // be split further in a useful way.
+    chunkSizeWarningLimit: 600,
+  },
 });
