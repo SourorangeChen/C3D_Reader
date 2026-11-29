@@ -32,28 +32,20 @@ import { Info } from "lucide-react";
 import { ScenePanel } from "./ScenePanel";
 import { SignalPanel } from "./SignalPanel";
 import { useFrames } from "./useFrames";
-import { api } from "./types";
 import { desktop } from "./desktop";
-import type { Acquisition, Library, Selection } from "./types";
+import type { Acquisition, Selection } from "./types";
 import { errorMessage } from "./errors";
-import {
-  defaultSelection,
-  droppedFiles,
-  selectedChannel,
-  toggleSidePanel,
-  type SidePanels,
-} from "./workbench";
+import { defaultSelection, droppedFiles, selectedChannel } from "./workbench";
 import { usePlayback, usePlaybackClock } from "./usePlayback";
 import { useSceneOptions } from "./useSceneOptions";
 import { useParameters, useSeries } from "./useAcquisitionData";
 import { useDialogFocus, usePlaybackShortcuts } from "./useShortcuts";
+import { useSidePanels } from "./useSidePanels";
+import { useLibrary } from "./useLibrary";
 
 const MediaPanel = lazy(() =>
   import("./MediaPanel").then((module) => ({ default: module.MediaPanel })),
 );
-
-// Side panels are overlays at this width (see style.css).
-const narrowWindow = () => window.matchMedia("(max-width: 1000px)").matches;
 
 export default function App() {
   const {
@@ -62,7 +54,6 @@ export default function App() {
     update: updatePreferences,
     t,
   } = usePreferences();
-  const [library, setLibrary] = useState<Library | null>(null);
   const [meta, setMeta] = useState<Acquisition | null>(null);
   const [selection, setSelection] = useState<Selection>({
     kind: "point",
@@ -112,23 +103,48 @@ export default function App() {
   } = scene;
   const [tab, setTab] = useState("marker");
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState("");
-  const [error, setError] = useState("");
   const [modal, setModal] = useState<AppModal | null>(null);
+  const closeModal = useCallback(() => setModal(null), []);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const [folder, setFolder] = useState("");
-  const [panels, setPanels] = useState<SidePanels>(() => ({
-    library: true,
-    inspector: !narrowWindow(),
-    tab: "info",
-  }));
   const {
-    library: showLibrary,
-    inspector: showInspector,
-    tab: inspector,
-  } = panels;
-  const loadVersion = useRef(0);
-  const [desktopReady, setDesktopReady] = useState(false);
+    showLibrary,
+    showInspector,
+    inspector,
+    hideInspector,
+    setInspector,
+    togglePanel,
+    toggleLibrary,
+    toggleInspector,
+    collapseLibraryIfNarrow,
+  } = useSidePanels();
+  const { reset: resetPlayback } = playback;
+  const { reset: resetScene } = scene;
+  const applyAcquisition = useCallback(
+    (data: Acquisition) => {
+      resetPlayback(data.frameCount);
+      setMediaClock(EMPTY_CLOCK);
+      setIncomingMedia(null);
+      setMeta(data);
+      setSearch("");
+      setTab("marker");
+      resetScene(data.points);
+      setSelection(defaultSelection(data.points));
+      collapseLibraryIfNarrow();
+    },
+    [resetPlayback, resetScene, collapseLibraryIfNarrow],
+  );
+  const {
+    library,
+    folder,
+    setFolder,
+    loading,
+    setLoading,
+    error,
+    setError,
+    openFile,
+    refreshLibrary,
+    saveFolder,
+  } = useLibrary({ applyAcquisition, beforeOpen: pause, onOpened: closeModal });
   const layout = preferences.layout;
   const resizePanel = (key: keyof typeof layout, value: number) =>
     updatePreferences({ layout: { ...layout, [key]: value } });
@@ -163,124 +179,23 @@ export default function App() {
     unit: selectedUnit,
   } = selectedChannel(meta, selection);
   const clock = meta ? frame / meta.pointRate : 0;
-  const hideInspector = useCallback(
-    () => setPanels((p) => ({ ...p, inspector: false })),
-    [],
-  );
-  const setInspector = useCallback(
-    (tab: string) => setPanels((p) => ({ ...p, tab })),
-    [],
-  );
-  // Rail buttons and the scene toolbar toggle a side panel.
-  const togglePanel = useCallback(
-    (target: string) =>
-      setPanels((p) => toggleSidePanel(p, target, narrowWindow())),
-    [],
-  );
-  const toggleLibrary = useCallback(() => togglePanel("library"), []);
-  const toggleInspector = useCallback(
-    () => setPanels((p) => toggleSidePanel(p, p.tab, narrowWindow())),
-    [],
-  );
   const seekSignal = (time: number) => {
     if (meta) {
       setPlaying(false);
       seek(Math.round(time * meta.pointRate));
     }
   };
-  const { reset: resetPlayback } = playback;
-  const { reset: resetScene } = scene;
-  const applyAcquisition = useCallback(
-    (data: Acquisition) => {
-      resetPlayback(data.frameCount);
-      setMediaClock(EMPTY_CLOCK);
-      setIncomingMedia(null);
-      setError("");
-      setMeta(data);
-      setSearch("");
-      setTab("marker");
-      resetScene(data.points);
-      setSelection(defaultSelection(data.points));
-      if (narrowWindow()) setPanels((p) => ({ ...p, library: false }));
-    },
-    [resetPlayback, resetScene],
-  );
-  const openFile = useCallback(
-    async (id: string) => {
-      const version = ++loadVersion.current;
-      setPlaying(false);
-      setLoading("正在读取 C3D…");
-      setError("");
-      try {
-        const data = await api<Acquisition>(`/api/files/${id}`);
-        if (version !== loadVersion.current) return;
-        applyAcquisition(data);
-      } catch (e) {
-        if (version === loadVersion.current) setError(errorMessage(e));
-      } finally {
-        if (version === loadVersion.current) setLoading("");
-      }
-    },
-    [applyAcquisition, setPlaying],
-  );
-  useEffect(() => {
-    let disposed = false;
-    void api<Library>("/api/library")
-      .then((data) => {
-        if (disposed) return;
-        setLibrary(data);
-        setFolder(data.folder);
-        const initial =
-          data.files.find((f) => /^WT0/i.test(f.name)) ||
-          data.files[0] ||
-          data.demo;
-        void openFile(initial.id);
-        setDesktopReady(true);
-      })
-      .catch((e) => setError(errorMessage(e)));
-    return () => {
-      disposed = true;
-    };
-  }, [openFile]);
-  useEffect(() => {
-    if (!desktop || !desktopReady) return;
-    const unsubscribe = desktop.onOpen((payload) => {
-      if (payload.error) {
-        setError(payload.error);
-        setLoading("");
-        return;
-      }
-      if (payload.library) {
-        setLibrary(payload.library);
-        setFolder(payload.library.folder);
-      }
-      if (payload.acquisition) {
-        ++loadVersion.current;
-        setLoading("");
-        setModal(null);
-        applyAcquisition(payload.acquisition);
-      } else if (payload.library?.files.length)
-        void openFile(payload.library.files[0].id);
-    });
-    void desktop.ready().catch((e) => setError(errorMessage(e)));
-    return unsubscribe;
-  }, [desktopReady, applyAcquisition, openFile]);
   const openNativeFile = useCallback(() => {
     void desktop?.openFile().catch((e) => setError(errorMessage(e)));
-  }, []);
+  }, [setError]);
   const openFolder = useCallback(() => {
     setError("");
     if (desktop)
       void desktop.openFolder().catch((e) => setError(errorMessage(e)));
     else setModal("folder");
-  }, []);
+  }, [setError]);
   const showHelp = useCallback(() => setModal("help"), []);
   const showBatch = useCallback(() => setModal("batch"), []);
-  const refreshLibrary = useCallback(() => {
-    void api<Library>("/api/library")
-      .then(setLibrary)
-      .catch((e) => setError(errorMessage(e)));
-  }, []);
   const showSettings = useCallback(() => setModal("settings"), []);
   const dropFiles = async (files: File[]) => {
     const kind = droppedFiles(files);
@@ -335,7 +250,6 @@ export default function App() {
     togglePlay,
     pause,
   });
-  const closeModal = useCallback(() => setModal(null), []);
   useDialogFocus(modal, dialogRef, closeModal);
   const pickPoint = useCallback(
     (id: number) => {
@@ -350,25 +264,6 @@ export default function App() {
     () => toggleSceneVirtual(meta?.points || []),
     [toggleSceneVirtual, meta],
   );
-  const saveFolder = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError("");
-    setLoading("正在扫描文件夹…");
-    try {
-      const data = await api<Library>("/api/library", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ path: folder }),
-      });
-      setLibrary(data);
-      setModal(null);
-      if (data.files.length) void openFile(data.files[0].id);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setLoading("");
-    }
-  };
   return (
     <div
       className="app"
