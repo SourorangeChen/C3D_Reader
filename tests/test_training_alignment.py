@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 from test_motion_alignment import example
 
-from backend.training_alignment import share_reference_result
+from backend.training_alignment import capture_start, share_reference_result
 
 
 def identity(key, first=1, rate=250):
@@ -35,6 +35,41 @@ def test_one_reference_lag_is_shared_without_assigning_other_trials_motion_evide
     assert b["motionChecked"] is False
     assert b["correlation"] is None
     assert result["referenceTrial"] == reference
+
+
+def test_capture_start_is_read_from_the_xcp_beside_the_trial(tmp_path):
+    (tmp_path / "WT23.xcp").write_text(
+        '<Camera START_TIME="2026-11-12 09:17:38.084 ST"/>'
+        '<Capture END_TIME="2026-11-12 10:53:21.205 ST" START_TIME="2026-11-12 10:52:52.770 ST"/>'
+    )
+    (tmp_path / "WT24.xcp").write_text('<Capture START_TIME="2026-11-12 10:53:35.380 ST"/>')
+    (tmp_path / "broken.xcp").write_text("<Capture/>")
+    apart = capture_start(tmp_path / "WT24.c3d") - capture_start(tmp_path / "WT23.c3d")
+    assert apart == pytest.approx(42.61)
+    assert capture_start(tmp_path / "broken.c3d") is None
+    assert capture_start(tmp_path / "missing.c3d") is None
+    assert capture_start(None) is None
+
+
+def test_separately_captured_trials_are_shifted_by_their_capture_starts():
+    reference = dict(identity("reference", 2838), captureStart=1000.0)
+    later = dict(identity("later", 2528), captureStart=1042.61)
+    unknown = dict(identity("no-xcp", 2000), captureStart=None)
+    result = share_reference_result(
+        dict(status="accepted", offset=1730.18), reference, [reference, later, unknown]
+    )
+    a, b, c = result["trials"]
+    assert a["captureOffset"] == 0
+    assert a["offset"] == pytest.approx(1730.18)
+    assert b["status"] == "shared"
+    assert b["lag"] == result["lag"]
+    assert b["captureOffset"] == pytest.approx(42.61)
+    # 1730.18 - 2837 / 250 + 42.61 + 2527 / 250
+    assert b["offset"] == pytest.approx(1771.55)
+    # Its distance from the reference is unknown, so it gets no offset at all.
+    assert c["status"] == "rejected"
+    assert c["reason"] == "capture_time_unavailable"
+    assert "offset" not in c
 
 
 def test_rejected_reference_never_produces_a_shared_lag():

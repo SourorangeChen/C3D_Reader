@@ -164,7 +164,7 @@ export async function startTraining(
                   referenceTrial: result.referenceTrial,
                   referenceResult: result.referenceResult,
                   convention:
-                    "video_pts_s = (vicon_original_frame - 1) / point_rate + shared_lag_s",
+                    "video_pts_s = (vicon_original_frame - 1) / point_rate + capture_offset_s + shared_lag_s",
                   visualReview: "pending",
                 },
               },

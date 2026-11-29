@@ -13,7 +13,14 @@ import numpy as np
 
 from .acquisition import file_fingerprint
 from .errors import AppError
-from .motion_alignment import candidates, finish, observations, read_reference, search
+from .motion_alignment import (
+    candidates,
+    evaluate_offset,
+    finish,
+    observations,
+    read_reference,
+    search,
+)
 
 
 def worker_path():
@@ -170,7 +177,8 @@ class AutomaticAlignment:
                     self.update(frames=len(rows), progress=round(begin + span * fraction, 1))
                     if len(rows) > 30000:
                         raise AppError(
-                            "auto_samples_too_many", "Too many motion samples. Shorten the media range."
+                            "auto_samples_too_many",
+                            "Too many motion samples. Shorten the media range.",
                         )
             process.wait(timeout=10)
             if self.cancelled.is_set():
@@ -196,6 +204,7 @@ class AutomaticAlignment:
         try:
             rows, meta = self.extract({"rate": 6}, 0, 55)
             aspect = meta.get("width", 1) / meta.get("height", 1)
+            self.aspect, self.duration = aspect, meta.get("duration", math.inf)
             times, points = observations(rows, aspect)
             ref = self.reference
             low = times[0] - ref["times"][0]
@@ -266,6 +275,7 @@ class AutomaticAlignment:
                     )
                 )
             fine_curve.sort(key=lambda row: row["offset"])
+            self.dense = (times, points)
             result = finish(ref, times, points, fine_curve, low, high, max_gap=self.fine_gap)
             if self.cancelled.is_set():
                 raise InterruptedError()
@@ -393,7 +403,115 @@ class TrainingAlignment(AutomaticAlignment):
 
     @staticmethod
     def identity(key, acquisition):
-        return dict(id=key, **acquisition.timing_metadata())
+        from .training_alignment import capture_start
+
+        return dict(
+            id=key,
+            **acquisition.timing_metadata(),
+            captureStart=capture_start(getattr(acquisition, "path", None)),
+        )
+
+    def confirm_with_other_trials(self, result):
+        """Settle an ambiguous reference match using trials captured at known times.
+
+        A long video of repeated trials matches the reference about equally at
+        several places. Only at the right one do the other trials also appear
+        where their capture starts say they should. Up to two other trials are
+        matched at the place each candidate predicts; a candidate is taken only
+        when every checked trial agrees on it clearly.
+        """
+        from .training_alignment import capture_start
+
+        reference_start = self.reference_identity.get("captureStart")
+        options = result.get("candidates") or []
+        if (
+            result.get("reason") != "motion_match_ambiguous"
+            or reference_start is None
+            or len(options) < 2
+            or not hasattr(self, "dense")
+        ):
+            return result
+        others = []
+        for key, path in self.targets:
+            start = None if key == self.reference_id else capture_start(path)
+            if start is not None:
+                others.append((abs(start - reference_start), key, start))
+        # The farthest trials tell the candidates apart best.
+        others.sort(key=lambda item: -item[0])
+        reference_base = (self.reference_identity["firstFrame"] - 1) / self.reference_identity[
+            "pointRate"
+        ]
+        votes, confirmed = [], []
+        self.update(phase="refining", progress=93)
+        for step, (_, key, start) in enumerate(others[:2]):
+            try:
+                acquisition = self.load(key)
+                motion = read_reference(acquisition, 0, acquisition.count)
+            except (ValueError, OSError, KeyError):
+                return result
+            base = (acquisition.first - 1) / acquisition.rate
+            scores = []
+            for candidate in options:
+                if self.cancelled.is_set():
+                    raise InterruptedError()
+                predicted = candidate["offset"] - reference_base + start - reference_start + base
+                low = predicted + motion["times"][0] - 1 - self.origin
+                high = predicted + motion["times"][-1] + 1 - self.origin
+                score = None
+                if low >= 0 and high <= self.duration:
+                    try:
+                        rows, _ = self.extract({"rate": 30, "start": low, "end": high}, 93, 0)
+                        times, points = observations(rows, self.aspect)
+                        curve = [
+                            row
+                            for row in search(
+                                motion,
+                                times,
+                                points,
+                                predicted - 0.5,
+                                predicted + 0.5,
+                                step=0.01,
+                                max_gap=self.fine_gap,
+                                cancelled=self.cancelled.is_set,
+                            )
+                            if row["error"] is not None
+                        ]
+                        best = min(curve, key=lambda row: row["error"], default=None)
+                        if best and abs(best["offset"] - predicted) <= 0.3:
+                            score = best["error"]
+                    except (ValueError, KeyError, IndexError):
+                        score = None
+                scores.append(score)
+            ranked = sorted((score, i) for i, score in enumerate(scores) if score is not None)
+            if (
+                not ranked
+                or ranked[0][0] > 0.1
+                or (len(ranked) > 1 and ranked[0][0] > 0.7 * ranked[1][0])
+            ):
+                return result
+            votes.append(ranked[0][1])
+            confirmed.append(dict(name=acquisition.path.name, error=ranked[0][0]))
+            self.update(progress=93 + 3 * (step + 1))
+        if not votes or len(set(votes)) != 1:
+            return result
+        best = evaluate_offset(
+            self.reference, *self.dense, options[votes[0]]["offset"], self.fine_gap, True
+        )
+        if (
+            best["error"] is None
+            or best["error"] > 0.2
+            or best["correlation"] is None
+            or best["correlation"] < 0.5
+            or best["motion"] < 0.03
+        ):
+            return result
+        return {
+            **result,
+            **best,
+            "status": "accepted",
+            "reason": "motion_match_found",
+            "confirmedBy": confirmed,
+        }
 
     def update(self, **values):
         if values.get("status") == "complete" and values.get("result") is not None:
@@ -406,7 +524,7 @@ class TrainingAlignment(AutomaticAlignment):
                     "auto_source_changed",
                     "A source file changed during alignment. Open the media again.",
                 )
-            reference_result = values["result"]
+            reference_result = self.confirm_with_other_trials(values["result"])
             identities, unavailable = [], []
             for key, path in self.targets:
                 if self.cancelled.is_set():
