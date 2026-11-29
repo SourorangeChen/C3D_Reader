@@ -1,0 +1,304 @@
+.explorer {
+  border-right: 1px solid var(--border);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.panel-heading {
+  height: 47px;
+  padding: 0 16px;
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--text-soft);
+}
+.panel-heading > span {
+  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+}
+.panel-heading .icon-button {
+  margin-left: auto;
+  width: 23px;
+  height: 23px;
+}
+.folder-label {
+  width: 100%;
+  padding: 0 16px;
+  height: 30px;
+  flex: none;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  text-align: left;
+  color: var(--text-soft);
+}
+.folder-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.folder-label > svg:last-child {
+  margin-left: auto;
+  color: var(--muted);
+}
+.file-search {
+  height: 32px;
+  margin: 6px 14px 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  padding: 0 8px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.file-search input {
+  width: 100%;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  min-width: 0;
+  outline-offset: 0;
+}
+.file-list {
+  overflow: auto;
+  min-height: 30px;
+  max-height: 166px;
+  flex-shrink: 1;
+  padding-bottom: 4px;
+}
+.file-row {
+  height: 34px;
+  width: 100%;
+  padding: 0 14px 0 18px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  text-align: left;
+  position: relative;
+  color: var(--muted);
+}
+.file-row > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.file-row > small {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.file-row.selected,
+.demo-row.selected {
+  color: var(--text);
+  background: var(--selected);
+}
+.file-row.selected:before,
+.demo-row.selected:before {
+  content: "";
+  position: absolute;
+  height: 1px;
+  bottom: 1px;
+  left: 38px;
+  right: 15px;
+  background: var(--accent);
+}
+.file-row.selected > svg {
+  color: #77a4da;
+}
+.demo-row {
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px;
+  position: relative;
+  text-align: left;
+  font-size: 12px;
+  color: var(--muted);
+}
+.tiny-note {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 11px;
+}
+.channel-heading {
+  border-top: 1px solid var(--border);
+  height: 47px;
+  margin-top: 9px;
+  flex: none;
+}
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  position: relative;
+  font-size: 12px;
+  color: var(--muted);
+  padding: 11px 0;
+  margin-right: 16px;
+  white-space: nowrap;
+}
+.tabs button.active {
+  color: var(--text);
+}
+.tabs button.active:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  background: var(--accent);
+  height: 1px;
+}
+.channel-tabs {
+  padding: 0 16px;
+}
+.channel-tabs button {
+  margin-right: 14px;
+  font-size: 12px;
+}
+.channel-tabs button:last-child {
+  margin: 0;
+}
+.channel-tabs span {
+  font-family: "IBM Plex Mono", monospace;
+  color: var(--muted);
+  font-size: 11px;
+  margin-left: 5px;
+}
+.channel-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  margin: 13px 14px 9px;
+  height: 31px;
+  padding: 0 8px;
+  color: var(--muted);
+  background: var(--surface);
+}
+.channel-search input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  height: 27px;
+  outline-offset: 0;
+}
+.clear-search {
+  padding: 0;
+  display: flex;
+  color: var(--muted);
+}
+.virtual-toggle {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+  gap: 6px;
+  padding: 0 14px 9px;
+}
+.virtual-toggle input {
+  width: 12px;
+  height: 12px;
+  margin: 0;
+}
+.channel-list {
+  flex: 1;
+  overflow: auto;
+  min-height: 80px;
+}
+.channel-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  height: 32px;
+  padding: 0 16px;
+  font-size: 12px;
+  color: var(--text-soft);
+  text-align: left;
+  position: relative;
+}
+.channel-row.selected {
+  color: var(--text);
+  background: var(--selected);
+}
+.channel-row.selected:after {
+  content: "";
+  height: 1px;
+  position: absolute;
+  left: 39px;
+  right: 16px;
+  bottom: 0;
+  background: var(--accent);
+}
+.channel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 4px 0;
+  text-align: left;
+  flex: 1;
+}
+.channel-row > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.channel-row > small {
+  color: var(--faint);
+  font-size: 11px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.visibility-button {
+  display: flex;
+  width: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--faint);
+  height: 24px;
+  margin-left: -4px;
+  margin-right: -4px;
+}
+.channel-row > svg {
+  color: var(--faint);
+  flex-shrink: 0;
+}
+.explorer-footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border-top: 1px solid var(--border);
+  height: 35px;
+  flex: none;
+  padding: 0 16px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.live-dot {
+  display: inline-block;
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: #8c9cae;
+  flex: none;
+}

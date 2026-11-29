@@ -1,0 +1,163 @@
+/* Shared interaction states keep actions and toggles distinct from data rows. */
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-ink);
+}
+input {
+  caret-color: var(--focus);
+}
+button,
+a.button,
+select {
+  transition:
+    background-color 120ms ease-out,
+    border-color 120ms ease-out,
+    color 120ms ease-out;
+}
+.button:hover:not(:disabled):not(.primary),
+.batch-export-button:hover:not(:disabled),
+.icon-button:hover:not(:disabled) {
+  border-color: var(--text-soft);
+}
+.toolbar-toggles > button:hover:not(:disabled),
+.axis-controls button:hover:not(:disabled),
+.text-toggle:hover:not(:disabled),
+.roi-actions button:hover:not(:disabled),
+.reset-roi:hover:not(:disabled) {
+  background: var(--button-hover);
+  border-color: var(--text-soft);
+}
+.button:active:not(:disabled):not(.primary),
+.icon-button:active:not(:disabled),
+.batch-export-button:active:not(:disabled),
+.toolbar-toggles > button:active:not(:disabled),
+.axis-controls button:active:not(:disabled),
+.text-toggle:active:not(:disabled),
+.roi-actions button:active:not(:disabled),
+.reset-roi:active:not(:disabled) {
+  background: var(--button-pressed);
+}
+.panel-heading h2 {
+  font-weight: 600;
+}
+.rail .icon-button.active {
+  background: var(--button-active-bg);
+}
+.icon-button.active:hover:not(:disabled),
+.toolbar-toggles > button.active:hover:not(:disabled),
+.text-toggle.active:hover:not(:disabled) {
+  background: var(--button-active-bg);
+  border-color: var(--focus);
+  color: var(--button-active-text);
+}
+.file-row:hover,
+.channel-row:hover,
+.demo-row:hover {
+  background: var(--hover);
+}
+.file-row.selected:hover,
+.channel-row.selected:hover,
+.demo-row.selected:hover {
+  background: var(--selected);
+}
+.axis-controls button:not(.active) i {
+  background: var(--faint);
+  opacity: 0.6;
+}
+.axis-controls button:not(.active) {
+  text-decoration: line-through;
+}
+.coordinate-values > div:nth-child(1) > span {
+  color: var(--signal-x);
+}
+.coordinate-values > div:nth-child(2) > span {
+  color: var(--signal-y);
+}
+.coordinate-values > div:nth-child(3) > span {
+  color: var(--signal-z);
+}
+.modal-actions .button {
+  min-height: 36px;
+  padding-inline: 14px;
+  font-size: 13px;
+}
+.settings-row select,
+.export-options select,
+.folder-input {
+  background: var(--surface);
+}
+.batch-progress progress {
+  appearance: none;
+  border: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--raised);
+}
+.batch-progress progress::-webkit-progress-bar {
+  background: var(--raised);
+}
+.batch-progress progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 3px;
+}
+.batch-progress progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a.button,
+  select {
+    transition: none;
+  }
+}
+@media (max-width: 767px) {
+  .modal {
+    padding: 22px;
+  }
+  .modal input,
+  .modal select {
+    font-size: 16px;
+  }
+  .modal-actions .button {
+    min-height: 40px;
+  }
+  .file-row,
+  .channel-row {
+    min-height: 34px;
+  }
+}
+
+.training-results {
+  margin-top: 10px;
+  font-size: 12px;
+}
+.training-results summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.training-results ul {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+  max-height: 180px;
+  overflow: auto;
+}
+.training-results li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.training-results li button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.training-results li small {
+  flex-basis: 100%;
+  color: var(--muted);
+}

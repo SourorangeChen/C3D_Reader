@@ -1,0 +1,341 @@
+/* Preferences share one palette across controls, labels and plots. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --ground: #f1f2f4;
+  --surface: #ffffff;
+  --raised: #e7e9ed;
+  --border: #d7dbe1;
+  --rule: #e8eaee;
+  --control: #858e9c;
+  --text: #20232a;
+  --text-soft: #373c46;
+  --muted: #555e6d;
+  --faint: #626b79;
+  --accent: #2268b5;
+  --negative: #a92646;
+  --inverse-surface: #2c3542;
+  --inverse-text: #fff;
+  --hover: #e2e6ec;
+  --dialog: #fff;
+  --error-bg: #fbe9ed;
+  --drop-bg: #f3f4f6ed;
+  --label-bg: #ffffffd9;
+  --label-selected: #e6ebf2ed;
+  --floating-bg: #fffffff5;
+  --chart-grid: #e7eaf0;
+  --signal-x: #246fbe;
+  --signal-y: #596879;
+  --signal-z: #93620a;
+  --chrome: #f7f8fa;
+  --selected: #e0e5ec;
+  --focus: #1767b7;
+  --scroll-thumb: #8c95a2;
+  --scene-grid: #e3e7ed;
+  --scene-grid-center: #c8d0dc;
+  --scene-line: #606d80;
+  --selection-bg: #c6dcf6;
+  --selection-ink: #183654;
+  --button-bg: #ffffff;
+  --button-hover: #e4eaf2;
+  --button-pressed: #d8e0eb;
+  --button-border: #828d9d;
+  --button-active-bg: #dceafa;
+  --button-active-text: #164d87;
+  --action-bg: #2268b5;
+  --action-hover: #1b5799;
+  --action-pressed: #16487e;
+  --action-ink: #ffffff;
+}
+.settings-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.settings-row select {
+  min-width: 165px;
+  padding: 8px 10px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+}
+.settings-layout {
+  padding: 23px 0 18px;
+}
+.settings-layout h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.settings-layout p {
+  margin: 10px 0 16px;
+}
+.batch-export-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 9px 12px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  font-size: 12px;
+  background: var(--button-bg);
+  border-color: var(--button-border);
+  font-weight: 600;
+}
+.batch-export-button:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+.batch-progress {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0 16px;
+  font-size: 12px;
+}
+.batch-progress strong {
+  font-weight: 500;
+}
+.batch-progress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--accent);
+}
+.batch-stage {
+  display: grid;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.batch-current {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+.batch-progress ul {
+  padding-left: 20px;
+  overflow-wrap: anywhere;
+  max-height: 140px;
+  overflow: auto;
+}
+.batch-progress details {
+  color: var(--negative);
+}
+.startup-message {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  color: var(--muted);
+}
+.explorer,
+.inspector {
+  position: relative;
+  min-width: 0;
+}
+.panel-divider {
+  z-index: 6;
+  touch-action: none;
+  user-select: none;
+  outline-offset: -2px;
+}
+.panel-divider.vertical {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+}
+.library-divider {
+  right: -4px;
+}
+.inspector-divider {
+  left: -4px;
+}
+.panel-divider.horizontal {
+  cursor: row-resize;
+  display: grid;
+  place-items: center;
+}
+.panel-divider span {
+  background: var(--control);
+  border-radius: 2px;
+  pointer-events: none;
+}
+.panel-divider.horizontal span {
+  width: 32px;
+  height: 2px;
+}
+.panel-divider.vertical span {
+  position: absolute;
+  top: 45%;
+  bottom: 45%;
+  width: 2px;
+  left: 3px;
+}
+.panel-divider:hover span,
+.panel-divider:focus-visible span,
+.panel-divider.resizing span {
+  background: var(--accent);
+}
+.panel-divider.resizing {
+  background: var(--hover);
+}
+.panel-divider:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.visual-panels {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  /* Preferred minimums give way in short windows (for example with the media
+     comparison toolbar open), so the panels never spill over the timeline. */
+  grid-template-rows: minmax(min(190px, 55%), var(--scene-share)) 8px minmax(
+      min(125px, calc(45% - 8px)),
+      var(--signal-share)
+    );
+}
+.visual-panels .scene-panel {
+  min-height: 0;
+}
+.visual-panels .signal-panel {
+  min-height: 0;
+  overflow: hidden;
+  margin-top: 0;
+  display: flex;
+  flex-direction: column;
+}
+.visual-panels .signal-heading,
+.visual-panels .signal-footer {
+  flex: none;
+}
+.visual-panels .signal-plot,
+.visual-panels .chart-error {
+  flex: 1;
+  min-height: 0;
+  height: auto;
+}
+.visual-panels .viewer-shell {
+  min-height: 0;
+}
+.trial-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.trial-actions .button.active {
+  border-color: var(--accent);
+  background: var(--button-active-bg);
+  color: var(--button-active-text);
+}
+.scene-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.scene-content.has-media {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(285px, 1fr);
+}
+.scene-content > .viewer-shell {
+  min-width: 0;
+}
+.comparison-toolbar-host {
+  flex: none;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  margin-bottom: 8px;
+}
+.comparison-toolbar-host:empty {
+  display: none;
+}
+.comparison-bar.media-readout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+.comparison-fields {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.comparison-fields > label,
+.comparison-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+}
+.comparison-fields input {
+  width: 100%;
+  min-width: 0;
+  height: 28px;
+  padding: 3px 6px;
+  border: 1px solid var(--control);
+  border-radius: 4px;
+  color: var(--text);
+  background: var(--surface);
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+.comparison-fields input::-webkit-inner-spin-button,
+.comparison-fields input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+.comparison-stepper {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+}
+.comparison-stepper .icon-button {
+  flex: none;
+  width: 26px;
+  height: 28px;
+}
+.comparison-status,
+.comparison-adjust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  min-width: 0;
+  font-size: 11px;
+}
+.comparison-sync-status {
+  color: var(--accent);
+}
+.comparison-adjust .button {
+  height: 26px;
+  padding: 3px 7px;
+  font-size: 11px;
+}
+.comparison-adjust .icon-button {
+  height: 26px;
+  width: 26px;
+}
+@media (max-width: 1100px) {
+  .comparison-bar.media-readout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .comparison-fields {
+    gap: 6px;
+  }
+  .comparison-stepper {
+    gap: 2px;
+  }
+  .comparison-stepper .icon-button {
+    width: 20px;
+  }
+}

@@ -1,0 +1,369 @@
+.workspace {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 24px;
+  background: var(--ground);
+}
+.trial-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 19px;
+  gap: 15px;
+  flex: none;
+}
+.trial-title {
+  min-width: 0;
+}
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.trial-title h1 {
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 600;
+  letter-spacing: -0.45px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.export-button {
+  align-self: flex-end;
+  margin-bottom: 2px;
+}
+.trial-stats {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  color: var(--muted);
+  font-size: 12px;
+  min-height: 45px;
+  flex-wrap: wrap;
+  padding: 8px 0 12px;
+  flex: none;
+}
+.trial-stats > span {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.trial-stats strong {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-soft);
+}
+.trial-stats .storage-note {
+  margin-left: auto;
+  color: var(--faint);
+  font-size: 11px;
+}
+.scene-panel {
+  flex: 1;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.scene-toolbar {
+  height: 37px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  padding: 0 12px;
+  flex: none;
+  background: var(--chrome);
+}
+.toolbar-group {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  color: var(--muted);
+}
+.toolbar-group select {
+  border: 1px solid var(--button-border);
+  background: var(--button-bg);
+  padding: 0 5px;
+  font-size: 12px;
+  height: 28px;
+}
+.toolbar-toggles {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.toolbar-toggles > button:not(.icon-button) {
+  height: 28px;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-soft);
+  border: 1px solid var(--button-border);
+  border-radius: var(--radius);
+  background: var(--button-bg);
+  position: relative;
+}
+.toolbar-toggles > button.active {
+  color: var(--button-active-text);
+  background: var(--button-active-bg);
+  border-color: var(--accent);
+}
+.toolbar-toggles > button.active:after {
+  content: none;
+}
+.toolbar-toggles select {
+  font-size: 11px;
+  border: 1px solid var(--button-border);
+  padding: 0 3px;
+  background: var(--button-bg);
+}
+.toolbar-toggles .icon-button {
+  width: 26px;
+  height: 28px;
+}
+.viewer-shell {
+  position: relative;
+  flex: 1;
+  min-height: 180px;
+  overflow: hidden;
+}
+.webgl-host {
+  position: absolute;
+  inset: 0;
+}
+.webgl-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.marker-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.marker-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+  padding: 2px 4px;
+  background: var(--label-bg);
+  border-radius: 2px;
+}
+.marker-label.selected {
+  color: var(--text);
+  border-left: 1px solid var(--accent);
+  font-size: 11px;
+  background: var(--label-selected);
+}
+.view-top-note {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-soft);
+  pointer-events: none;
+}
+.muted {
+  color: var(--muted);
+}
+.view-bottom-note {
+  position: absolute;
+  bottom: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--muted);
+  pointer-events: none;
+}
+.view-actions {
+  position: absolute;
+  right: 12px;
+  top: 9px;
+  display: flex;
+  gap: 3px;
+}
+.view-actions button {
+  background: var(--button-bg);
+  width: 26px;
+  height: 26px;
+}
+.viewport-message {
+  position: absolute;
+  top: 45%;
+  left: 20%;
+  right: 20%;
+  text-align: center;
+  padding: 15px;
+  background: var(--floating-bg);
+  border: 1px solid var(--control);
+  font-size: 12px;
+  border-radius: 5px;
+}
+.scene-legend {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 16px;
+  border-top: 1px solid var(--rule);
+  font-size: 11px;
+  color: var(--muted);
+  flex: none;
+}
+.scene-legend > span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  background: #c3c6cb;
+  border-radius: 50%;
+}
+.dot.left {
+  background: var(--signal-x);
+}
+.scene-legend .scene-footnote {
+  margin-left: auto;
+}
+.viewer-placeholder {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+.signal-panel {
+  background: var(--surface);
+  margin-top: 16px;
+  padding: 0 15px 0 6px;
+  flex: none;
+  border-radius: 8px;
+}
+.signal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 41px;
+  padding-left: 10px;
+}
+.signal-heading > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.signal-heading svg {
+  color: var(--muted);
+}
+.signal-heading h2 {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.signal-heading span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.axis-controls {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 12px;
+}
+.axis-controls button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  min-height: 26px;
+  border: 1px solid var(--button-border);
+  border-radius: 5px;
+  background: var(--button-bg);
+  color: var(--muted);
+  font-size: 12px;
+  opacity: 1;
+}
+.axis-controls button.active {
+  opacity: 1;
+  color: var(--text);
+  border-color: var(--axis-color);
+}
+.axis-controls i {
+  display: block;
+  width: 9px;
+  height: 2px;
+  background: var(--axis-color);
+}
+.signal-plot {
+  position: relative;
+  height: 185px;
+}
+.signal-plot svg {
+  display: block;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.chart-tooltip {
+  position: absolute;
+  right: 3px;
+  top: 0;
+  background: var(--floating-bg);
+  padding: 6px 9px;
+  display: flex;
+  max-width: calc(100% - 6px);
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  font-size: 11px;
+  pointer-events: none;
+  border: 1px solid var(--control);
+  border-radius: 3px;
+}
+.chart-tooltip small {
+  display: block;
+  color: var(--muted);
+  font-size: inherit;
+}
+.signal-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--faint);
+  padding: 0 0 10px 10px;
+}
+.chart-error {
+  height: 185px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--negative);
+}

@@ -1,0 +1,196 @@
+.app {
+  height: 100dvh;
+  min-height: 620px;
+  display: flex;
+  flex-direction: column;
+}
+.app-header {
+  height: 58px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 20px 0 17px;
+  gap: 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--chrome);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  white-space: nowrap;
+  letter-spacing: -0.3px;
+}
+.brand strong {
+  font-weight: 600;
+}
+.version {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  border: 0;
+  padding: 3px 6px;
+  border-radius: 4px;
+  margin-left: 3px;
+  color: var(--muted);
+  background: var(--raised);
+}
+.workspace-name {
+  font-size: 12px;
+  display: flex;
+  gap: 14px;
+  color: var(--muted);
+}
+.workspace-name > span:last-child {
+  color: var(--faint);
+}
+.header-slash {
+  color: #65656b;
+}
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.local-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.local-status > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #a5b7aa;
+}
+.button {
+  height: 32px;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--control);
+  border-radius: var(--radius);
+  padding: 0 11px;
+  font-size: 12px;
+  white-space: nowrap;
+  background: var(--button-bg);
+  border-color: var(--button-border);
+  font-weight: 600;
+}
+.button:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+.button.primary {
+  background: var(--action-bg);
+  border-color: var(--action-bg);
+  color: var(--action-ink);
+}
+.button.primary:hover:not(:disabled) {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+  color: var(--action-ink);
+}
+.button.primary:active:not(:disabled) {
+  background: var(--action-pressed);
+  border-color: var(--action-pressed);
+  color: var(--action-ink);
+}
+.icon-button {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--text-soft);
+  position: relative;
+  border: 1px solid var(--button-border);
+  background: var(--button-bg);
+}
+.icon-button:hover:not(:disabled) {
+  background: var(--button-hover);
+}
+.icon-button.active {
+  color: var(--button-active-text);
+  background: var(--button-active-bg);
+  border-color: var(--accent);
+}
+.icon-button.active:after {
+  content: none;
+}
+/* Full-width workstation: 50px rail + 248px acquisition tree + fluid scene + 232px inspector. */
+.app-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 50px 248px minmax(0, 1fr) 232px;
+}
+.rail {
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 18px 0 10px;
+}
+.rail-top,
+.rail-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+.rail-bottom {
+  margin-top: auto;
+}
+.rail .icon-button {
+  width: 34px;
+  height: 32px;
+}
+/* The file panel button and the inspector tabs control opposite sides of
+   the window: separate groups, and an edge mark on the side they open. */
+.rail-side {
+  display: flex;
+  flex-direction: column;
+}
+.rail-side-right {
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+}
+.rail-side-right .icon-button {
+  width: 30px;
+  height: 30px;
+  border-color: transparent;
+  background: transparent;
+}
+.rail-divider {
+  width: 22px;
+  height: 1px;
+  margin: 2px auto;
+  background: var(--border);
+}
+.rail-side-right .icon-button.active {
+  border-color: var(--accent);
+  background: var(--button-active-bg);
+}
+.rail-side .icon-button.active:before {
+  content: "";
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+.rail-side-left .icon-button.active:before {
+  left: 3px;
+}
+.rail-side-right .icon-button.active:before {
+  right: 3px;
+}
