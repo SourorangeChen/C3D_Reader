@@ -43,7 +43,7 @@ def test_export_all_points_includes_source_com_and_projection(tmp_path):
         assert response.status_code == 200
         assert 'filename="c3d-all-points.csv"' in response.headers["content-disposition"]
         rows = list(csv.reader(io.StringIO(response.text)))
-        assert len(rows) == 801 and len(rows[0]) == 2 + 37 * 4
+        assert len(rows) == 801 and len(rows[0]) == 2 + 41 * 4
         com = rows[0].index("Demo:CentreOfMass:X (mm)")
         floor = rows[0].index("Demo:CentreOfMassFloor:X (mm)")
         raw, residual = acquisition.points(10, 11)

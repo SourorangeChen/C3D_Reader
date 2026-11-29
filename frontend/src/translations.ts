@@ -160,7 +160,7 @@ export const english: Record<string, string> = {
   检查器: "Inspector",
   选中通道: "Selected channel",
   类型: "Type",
-  模拟信号: "Analog signal",
+  模拟信号: "Analog",
   单位: "Unit",
   采样率: "Sample rate",
   当前帧缺失: "Missing in this frame",
@@ -384,7 +384,7 @@ export const english: Record<string, string> = {
   显示检查器: "Show inspector",
   隐藏检查器: "Hide inspector",
   更换数据文件夹: "Change data folder",
-  模型输出: "Model",
+  模型: "Model",
   点击跳到这一帧: "Click to seek to this frame",
   "用 CSV 给出每张图片的真实时间，代替固定 FPS":
     "Give each image its true time from a CSV instead of a fixed FPS",

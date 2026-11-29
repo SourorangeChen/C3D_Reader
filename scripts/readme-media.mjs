@@ -1,7 +1,14 @@
 /** Render README artwork and record the real workbench.
- * Publication captures use only the built-in synthetic trial.
  * Run after npm run build: FFMPEG_BINARY=/path/to/ffmpeg node scripts/readme-media.mjs
  * Requires Playwright Chromium (npx playwright install chromium).
+ *
+ * Without C3D_MEDIA_SOURCE the captures use the built-in synthetic trial.
+ * With C3D_MEDIA_SOURCE=/path/to/recording.c3d they show that recording
+ * through a de-identified copy (scripts/deidentified_copy.py): a neutral file
+ * name, subject names removed. Every capture is refused if the page shows the
+ * original file name, a subject name or a source folder name. Only pictures
+ * are published; the copy stays in the ignored .local/ directory. Publish a
+ * person's motion only with their consent.
  */
 import { chromium, _electron as electron } from "playwright";
 import { spawn, spawnSync } from "node:child_process";
@@ -14,11 +21,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const scratch = join(root, ".local/readme-media");
 const output = join(root, "docs/media");
 const url = "http://127.0.0.1:8013";
-if (process.env.C3D_MEDIA_SOURCE)
-  throw new Error(
-    "README media must use synthetic data. Unset C3D_MEDIA_SOURCE.",
-  );
-const title = "Synthetic walking";
+const source = process.env.C3D_MEDIA_SOURCE || "";
 const ffmpeg = process.env.FFMPEG_BINARY || "ffmpeg";
 if (spawnSync(ffmpeg, ["-version"], { stdio: "ignore" }).status !== 0)
   throw new Error("Set FFMPEG_BINARY to an ffmpeg executable.");
@@ -28,7 +31,83 @@ await mkdir(output, { recursive: true });
 // A fresh directory also prevents a previous generated C3D from being reused
 // when iterating on demo.py without changing its release revision yet.
 const config = await mkdtemp(join(scratch, "config-"));
-const dataFolder = "";
+// A real recording is only ever opened through its de-identified copy.
+let dataFolder = "";
+let recording = null;
+if (source) {
+  dataFolder = join(await mkdtemp(join(scratch, "recording-")), "recordings");
+  const made = spawnSync(
+    pythonRuntime.resolvePython(),
+    [
+      join(root, "scripts/deidentified_copy.py"),
+      source,
+      join(dataFolder, "walking-trial.c3d"),
+    ],
+    { cwd: root, encoding: "utf8" },
+  );
+  if (made.status !== 0)
+    throw new Error(`De-identification failed.\n${made.stderr}`);
+  recording = JSON.parse(made.stdout.trim().split("\n").at(-1));
+}
+const title = recording ? recording.name : "Synthetic walking";
+const banned = (recording?.banned || []).map((text) => text.toLowerCase());
+/** Refuse a capture whose page shows anything that identifies the source. */
+async function assertAnonymous(target) {
+  const text = (
+    await target.locator("body").evaluate((body) => body.innerText)
+  ).toLowerCase();
+  const found = banned.filter((word) => text.includes(word));
+  if (found.length)
+    throw new Error(`Identifying text on the page: ${found.join(", ")}`);
+}
+/** Bring the figure closer: the default view fits the whole walkway. With
+ * `follow` the view first centres on the trunk at the current frame. */
+async function frameFigure(
+  target,
+  pointer,
+  { follow = true, ticks = recording ? 5 : 17 } = {},
+) {
+  if (follow) {
+    for (const trunk of ["T10", "STRN", "CLAV", "C7"]) {
+      const row = target.getByRole("button", { name: trunk, exact: true });
+      if (await row.count()) {
+        await row.first().click();
+        break;
+      }
+    }
+    await target
+      .getByRole("button", { name: "聚焦选中标记点", exact: true })
+      .click();
+  }
+  const box = await target.locator(".webgl-host").boundingBox();
+  await pointer.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < ticks; i++) {
+    await pointer.wheel(0, -120);
+    await new Promise((r) => setTimeout(r, 60));
+  }
+}
+/** Open the recording under test (the synthetic trial opens by itself). */
+async function openTrial(target) {
+  if (recording)
+    await target.getByRole("button", { name: new RegExp(title) }).click();
+  await target.getByRole("heading", { name: title }).waitFor();
+  await target.locator(".signal-plot path").nth(1).waitFor();
+}
+const label = recording
+  ? {
+      banner: "De-identified recording / 去标识采集",
+      end: "No names, video or files published / 不发布姓名、视频与文件",
+      zh: "真实界面 · 去标识的真人步行采集",
+      en: "Actual interface · De-identified walking recording",
+      emg: "EMG signals / 肌电信号",
+    }
+  : {
+      banner: "Synthetic demo / 合成示例",
+      end: "Synthetic data only / 仅使用合成数据",
+      zh: "真实界面 · 合成步行数据",
+      en: "Actual interface · Synthetic walking data",
+      emg: "Synthetic EMG bursts / 合成肌电信号",
+    };
 await writeFile(
   join(config, "settings.json"),
   JSON.stringify({ folder: dataFolder }),
@@ -60,21 +139,27 @@ try {
     await new Promise((r) => setTimeout(r, 250));
   }
   const library = await fetch(`${url}/api/library`).then((r) => r.json());
-  if (library.folder || library.files.length)
-    throw new Error("Unexpected files in the isolated media library.");
-  const meta = await fetch(`${url}/api/files/demo`).then((r) => r.json());
   if (
-    library.demo?.id !== "demo" ||
-    library.demo?.name !== title ||
-    !/^synthetic-walking-v\d+\.c3d$/.test(meta.name)
+    recording
+      ? library.files.length !== 1 || library.files[0].name !== title
+      : library.folder || library.files.length
   )
-    throw new Error(
-      "Only the built-in synthetic acquisition may be published.",
-    );
-  const captureFrame = 145;
-  const force = meta.analogs.find((p) => p.label === "Left force Fz");
-  const emg = meta.analogs.find((p) => p.label === "Left tibialis EMG");
-  if (!force || !emg)
+    throw new Error("Unexpected files in the isolated media library.");
+  const meta = await fetch(
+    `${url}/api/files/${recording ? library.files[0].id : "demo"}`,
+  ).then((r) => r.json());
+  if (
+    !recording &&
+    (library.demo?.id !== "demo" ||
+      library.demo?.name !== title ||
+      !/^synthetic-walking-v\d+\.c3d$/.test(meta.name))
+  )
+    throw new Error("Expected the built-in synthetic acquisition.");
+  const captureFrame = recording ? recording.frame : 352;
+  const channel = (name) => meta.analogs.find((p) => p.label === name);
+  const force = channel(recording ? recording.force : "Left force Fz");
+  const emg = channel(recording ? recording.emg : "Left tibialis EMG");
+  if (!recording && (!force || !emg))
     throw new Error(
       "The recording needs the requested force and EMG channels.",
     );
@@ -90,18 +175,19 @@ try {
   });
   const page = await context.newPage();
   await page.goto(url);
-  await page.getByRole("heading", { name: title }).waitFor();
-  await page.locator(".signal-plot path").nth(1).waitFor();
+  await openTrial(page);
   await page
     .getByRole("spinbutton", { name: "当前帧", exact: true })
     .fill(String(captureFrame));
   await page.getByRole("button", { name: "轨迹", exact: true }).click();
+  await frameFigure(page, page.mouse);
   await page.getByRole("heading", { name: title }).click();
   await page.mouse.move(10, 10);
   await page.waitForTimeout(700);
   if (await page.locator(".error-text, .error-banner").count())
     throw new Error("Demo error.");
   await page.waitForTimeout(250);
+  await assertAnonymous(page);
   const screenshot = await page.screenshot();
   await writeFile(join(root, "docs/screenshot.png"), screenshot);
   const screens = {
@@ -110,6 +196,7 @@ try {
   await page.getByRole("button", { name: "设置", exact: true }).click();
   await page.getByLabel("界面语言").selectOption("en");
   await page.getByRole("button", { name: "Done", exact: true }).click();
+  await assertAnonymous(page);
   screens.en = `data:image/png;base64,${(await page.screenshot()).toString("base64")}`;
   const fontData = (
     await readFile(
@@ -160,7 +247,7 @@ try {
       <p class="platform"><b>macOS 14+ · Apple Silicon</b><br>${zh ? "开源 · 本地处理 · 只读访问" : "Open source · Local processing · Read-only"}</p></div>
       <div class="preview"><div class="screen"><div class="chrome"><i></i><i></i><i></i><span>C3D Reader · ${title}</span></div><img src="${screens[lang]}"></div>
       <div class="features">${(zh ? ["3D 标记点", "同步信号与事件", "全采样率 CSV"] : ["3D markers", "Signals & events", "Full-rate CSV"]).map((t) => `<span><i></i>${t}</span>`).join("")}</div>
-      <p class="note">${zh ? "真实界面 · 合成步行数据" : "Actual interface · Synthetic walking data"}</p></div></main></html>`);
+      <p class="note">${zh ? label.zh : label.en}</p></div></main></html>`);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: join(output, `overview.${lang}.png`) });
   }
@@ -176,17 +263,20 @@ try {
     body{margin:0;background:#171719;font-family:"Public Sans","PingFang SC",sans-serif;color:#eef0f3}
     header{height:60px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid #41414a}
     b{font-size:18px}span{font-size:16px;color:#a9c8ef}iframe{border:0;width:1280px;height:800px;display:block}
-    </style><header><b>C3D Reader · Synthetic demo / 合成示例</b><span id="chapter">3D playback / 三维播放</span></header><iframe src="${url}"></iframe></html>`);
+    </style><header><b>C3D Reader · ${label.banner}</b><span id="chapter">3D playback / 三维播放</span></header><iframe src="${url}"></iframe></html>`);
   const app = demo.frameLocator("iframe");
-  await app.getByRole("heading", { name: title }).waitFor();
-  await app.locator(".signal-plot path").nth(1).waitFor();
+  await openTrial(app);
+  // The walker crosses the floor, so the video keeps the whole walkway in view.
+  await frameFigure(app, demo.mouse, { follow: false, ticks: 2 });
   await demo.waitForTimeout(700);
   const start = Date.now();
   const video = demo.video();
-  const chapter = (text) =>
-    demo.locator("#chapter").evaluate((node, text) => {
+  const chapter = async (text) => {
+    await assertAnonymous(app);
+    await demo.locator("#chapter").evaluate((node, text) => {
       node.textContent = text;
     }, text);
+  };
   await app.getByRole("button", { name: "播放", exact: true }).click();
   await demo.waitForTimeout(3500);
   await app.getByRole("button", { name: "暂停", exact: true }).click();
@@ -202,43 +292,52 @@ try {
     .getByRole("combobox", { name: "视角", exact: true })
     .selectOption("perspective");
 
-  await chapter(
-    `Analog signals at ${meta.analogRate.toLocaleString("en")} Hz / 模拟信号`,
-  );
-  await app.locator(".channel-tabs").getByRole("tab").nth(2).click();
-  await app
-    .getByRole("textbox", { name: "搜索通道", exact: true })
-    .fill(force.label);
-  await app
-    .getByRole("button", { name: `${force.label} ${force.unit}`, exact: true })
-    .click();
-  await app
-    .locator(".signal-heading")
-    .getByText(`${meta.analogRate} Hz`)
-    .waitFor();
+  if (force) {
+    await chapter(
+      `Analog signals at ${meta.analogRate.toLocaleString("en")} Hz / 模拟信号`,
+    );
+    await app.locator(".channel-tabs").getByRole("tab").nth(2).click();
+    await app
+      .getByRole("textbox", { name: "搜索通道", exact: true })
+      .fill(force.label);
+    await app
+      .getByRole("button", {
+        name: `${force.label} ${force.unit}`,
+        exact: true,
+      })
+      .click();
+    await app
+      .locator(".signal-heading")
+      .getByText(`${meta.analogRate} Hz`)
+      .waitFor();
 
-  await app.getByRole("button", { name: "播放", exact: true }).click();
-  await demo.waitForTimeout(2800);
-  await app.getByRole("button", { name: "暂停", exact: true }).click();
-  await chapter("Synthetic EMG bursts / 合成肌电信号");
-  await app
-    .getByRole("textbox", { name: "搜索通道", exact: true })
-    .fill(emg.label);
-  await app
-    .getByRole("button", { name: `${emg.label} ${emg.unit}`, exact: true })
-    .click();
-  await app
-    .locator(".signal-heading")
-    .getByText(emg.label, { exact: true })
-    .waitFor();
+    await app.getByRole("button", { name: "播放", exact: true }).click();
+    await demo.waitForTimeout(2800);
+    await app.getByRole("button", { name: "暂停", exact: true }).click();
+  }
+  if (emg) {
+    await chapter(label.emg);
+    await app
+      .getByRole("textbox", { name: "搜索通道", exact: true })
+      .fill(emg.label);
+    await app
+      .getByRole("button", { name: `${emg.label} ${emg.unit}`, exact: true })
+      .click();
+    await app
+      .locator(".signal-heading")
+      .getByText(emg.label, { exact: true })
+      .waitFor();
 
-  await app.getByRole("button", { name: "播放", exact: true }).click();
-  await demo.waitForTimeout(1800);
-  await app.getByRole("button", { name: "暂停", exact: true }).click();
-  await chapter("Gait event navigation / 步态事件定位");
-  await app.getByRole("tab", { name: "事件", exact: true }).click();
-  await app.locator(".event-row").first().click();
-  await demo.waitForTimeout(1800);
+    await app.getByRole("button", { name: "播放", exact: true }).click();
+    await demo.waitForTimeout(1800);
+    await app.getByRole("button", { name: "暂停", exact: true }).click();
+  }
+  if (meta.events.length) {
+    await chapter("Gait event navigation / 步态事件定位");
+    await app.getByRole("tab", { name: "事件", exact: true }).click();
+    await app.locator(".event-row").first().click();
+    await demo.waitForTimeout(1800);
+  }
   await chapter("Full-resolution CSV export / 全采样率导出");
   await app.getByRole("button", { name: "导出 CSV", exact: true }).click();
   await app.getByLabel("导出内容", { exact: true }).selectOption("selected");
@@ -280,7 +379,7 @@ try {
     await demo.waitForTimeout(120);
   }
   await demo.waitForTimeout(1200);
-  await chapter("Synthetic data only / 仅使用合成数据");
+  await chapter(label.end);
   await demo.waitForTimeout(900);
   const duration = (Date.now() - start) / 1000;
   // The video begins at page creation; omit startup frames before the first chapter.
@@ -345,17 +444,18 @@ try {
     });
     try {
       const native = await desktop.firstWindow();
-      await native.getByRole("heading", { name: title }).waitFor();
-      await native.locator(".signal-plot path").nth(1).waitFor();
+      await openTrial(native);
       await native
         .getByRole("spinbutton", { name: "当前帧", exact: true })
         .fill(String(captureFrame));
+      await frameFigure(native, native.mouse);
       await native.getByRole("heading", { name: title }).click();
       await native.mouse.move(10, 10);
       await native.waitForTimeout(700);
       if (await native.locator(".error-text, .error-banner").count())
         throw new Error("Desktop demo error.");
       await native.waitForTimeout(250);
+      await assertAnonymous(native);
       await native.screenshot({
         path: join(root, "docs/desktop.jpg"),
         quality: 90,

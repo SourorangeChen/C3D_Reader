@@ -59,10 +59,10 @@ The published benchmark uses only the deterministic walking acquisition generate
 | --- | --- |
 | Synthetic files inspected | 1 |
 | Generated file size | 579,584 bytes |
-| Point frames / markers | 800 / 35 |
+| Point frames / markers | 800 / 39 |
 | Analog channels | 4 |
 | Point / analog sample rate | 100 / 1,000 Hz |
-| Synthetic gait events | 13 |
+| Synthetic gait events | 8 |
 | Reference checks | First 3 frames against the upstream py-c3d decoder |
 | Independent random access | First, middle and last records via Python `struct` |
 | Maximum sampled point difference | 0 |

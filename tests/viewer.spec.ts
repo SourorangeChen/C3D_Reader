@@ -432,7 +432,7 @@ test("event navigation and marker missing data", async ({ page }) => {
   await page.locator(".event-row").first().click();
   await expect(
     page.getByRole("spinbutton", { name: "当前帧", exact: true }),
-  ).toHaveValue("57");
+  ).toHaveValue("166");
   await page.getByRole("tab", { name: "信息", exact: true }).click();
   await page.getByRole("textbox", { name: "搜索通道" }).fill("LELB");
   await page.getByRole("button", { name: "LELB", exact: true }).click();
@@ -787,7 +787,7 @@ test("CSV defaults to all points and full recording, with optional ROI and selec
   const rows = full.trim().split(/\r?\n/);
   expect(all.suggestedFilename()).toBe("c3d-all-points.csv");
   expect(rows).toHaveLength(801);
-  expect(rows[0].split(",")).toHaveLength(2 + 35 * 4);
+  expect(rows[0].split(",")).toHaveLength(2 + 39 * 4);
   expect(rows[0]).toContain("LFHD:X (mm)");
   expect(rows[0]).toContain("RTOE:Z (mm)");
   await page.getByRole("button", { name: "导出 CSV", exact: true }).click();

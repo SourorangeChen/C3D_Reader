@@ -64,8 +64,8 @@ def test_folder_export_full_resolution_and_failure_manifest(client, tmp_path):
             analogs = list(
                 csv.reader(io.StringIO(archive.read(prefix + "/analog.csv").decode("utf-8-sig")))
             )
-            assert len(points) == 801  # All 35 points, exceeding the single-export channel limit.
-            assert len(points[0]) == 2 + 35 * 4
+            assert len(points) == 801  # All 39 points, exceeding the single-export channel limit.
+            assert len(points[0]) == 2 + 39 * 4
             assert len(analogs) == 8001
             assert len(analogs[0]) == 3 + 4
             assert float(analogs[-1][2]) == 7.999
@@ -195,7 +195,7 @@ def test_folder_csv_retains_com_channels_and_roles(client, tmp_path):
                 io.StringIO(archive.read(record["directory"] + "/points.csv").decode("utf-8-sig"))
             )
         )
-        assert len(rows) == 801 and len(rows[0]) == 2 + 37 * 4
+        assert len(rows) == 801 and len(rows[0]) == 2 + 41 * 4
         assert "Demo:CentreOfMass:Z (mm)" in rows[0]
         assert "Demo:CentreOfMassFloor:Z (mm)" in rows[0]
         assert float(rows[1][rows[0].index("Demo:CentreOfMassFloor:Z (mm)")]) == 0

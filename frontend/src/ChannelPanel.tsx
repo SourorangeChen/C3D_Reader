@@ -55,7 +55,7 @@ export const ChannelPanel = memo(function ChannelPanel({
           ["marker", t("标记点"), markerCount, t("贴在身体上的反光标记点")],
           [
             "model",
-            t("模型输出"),
+            t("模型"),
             modelCount,
             t("关节角度、力、力矩、功率等模型计算结果"),
           ],

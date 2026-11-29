@@ -143,8 +143,8 @@ def test_events_segments_and_metadata(trial):
     assert meta["frameCount"] == 800
     assert meta["samplesPerFrame"] == 10
     assert meta["pointUnit"] == "mm"
-    assert trial.events[0]["frame"] == 57
-    assert trial.events[0]["time"] == 0.56
+    assert trial.events[0]["frame"] == 166
+    assert trial.events[0]["time"] == 1.65
     assert trial.events[1]["context"] == "Right"
     assert trial.segments
     assert len(trial.parameters()) >= 4
