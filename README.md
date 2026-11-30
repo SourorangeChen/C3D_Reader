@@ -1,6 +1,19 @@
-# C3D Reader
+<p align="center">
+  <img src="docs/media/logo.png" alt="C3D Reader logo" width="160">
+</p>
 
-[简体中文](README.md) | [English](README.en.md)
+<h1 align="center">C3D Reader</h1>
+
+<p align="center"><strong>看见动作，读懂数据。</strong></p>
+
+<p align="center">简体中文 · <a href="README.en.md">English</a></p>
+
+<p align="center">
+  <a href="https://github.com/SourorangeChen/C3D_Reader/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/SourorangeChen/C3D_Reader?style=flat&label=stars&color=007ec6"></a>
+  <a href="https://github.com/SourorangeChen/C3D_Reader/releases/latest"><img alt="version" src="https://img.shields.io/github/v/release/SourorangeChen/C3D_Reader?style=flat&label=version&color=007ec6"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/SourorangeChen/C3D_Reader?style=flat&label=license&color=007ec6"></a>
+  <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20browser-e05d44?style=flat">
+</p>
 
 ![C3D Reader 简介：本地 C3D 动作数据工作台，支持三维标记点、同步信号与事件和全采样率 CSV 导出](docs/media/overview.zh-CN.png)
 

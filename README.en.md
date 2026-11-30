@@ -1,6 +1,19 @@
-# C3D Reader
+<p align="center">
+  <img src="docs/media/logo.png" alt="C3D Reader logo" width="160">
+</p>
 
-[简体中文](README.md) | [English](README.en.md)
+<h1 align="center">C3D Reader</h1>
+
+<p align="center"><strong>Explore motion. Inspect your data.</strong></p>
+
+<p align="center"><a href="README.md">简体中文</a> · English</p>
+
+<p align="center">
+  <a href="https://github.com/SourorangeChen/C3D_Reader/stargazers"><img alt="stars" src="https://img.shields.io/github/stars/SourorangeChen/C3D_Reader?style=flat&label=stars&color=007ec6"></a>
+  <a href="https://github.com/SourorangeChen/C3D_Reader/releases/latest"><img alt="version" src="https://img.shields.io/github/v/release/SourorangeChen/C3D_Reader?style=flat&label=version&color=007ec6"></a>
+  <a href="LICENSE"><img alt="license" src="https://img.shields.io/github/license/SourorangeChen/C3D_Reader?style=flat&label=license&color=007ec6"></a>
+  <img alt="platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20browser-e05d44?style=flat">
+</p>
 
 ![C3D Reader overview: a local C3D motion workspace with 3D markers, synchronized signals and events, and full-rate CSV export](docs/media/overview.en.png)
 
