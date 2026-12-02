@@ -2,6 +2,32 @@ import { mediaEnglish } from "./mediaTranslations";
 // UI copy only. Acquisition labels, events and parameter values remain verbatim.
 export const english: Record<string, string> = {
   ...mediaEnglish,
+  标记事件: "Mark events",
+  "左脚 heel strike": "left heel strike",
+  "右脚 heel strike": "right heel strike",
+  "左脚 toe off": "left toe off",
+  "右脚 toe off": "right toe off",
+  "标记{0}": "Mark {0}",
+  "当前帧已标记；再按一次取消": "Marked on this frame; press again to remove",
+  "标记在当前帧，保存到 C3D 旁的事件文件":
+    "Marks the current frame and saves to the event file beside the C3D",
+  撤销上一次标记或删除: "Undo the last mark or removal",
+  撤销: "Undo",
+  "导出事件 CSV": "Export events as CSV",
+  "文件事件和手动标记各占一行：侧别、类型、帧号、时间":
+    "One row per file event and manual mark: side, type, frame and time",
+  手动: "Manual",
+  "删除手动标记：{0} {1}，帧 {2}": "Remove manual mark: {0} {1}, frame {2}",
+  删除这个手动标记: "Remove this manual mark",
+  "按 1–4 在当前帧标记左 / 右 heel strike 和左 / 右 toe off，再按一次取消。标记保存在 C3D 旁的 {0}，原文件不改动。":
+    "Press 1–4 to mark left / right heel strike and left / right toe off on the current frame; press again to remove. Marks are saved in {0} beside the C3D; the recording is not modified.",
+  "文件记录和手动标记的事件，点击可跳到对应帧":
+    "Events from the file and manual marks; click one to seek to its frame",
+  "文件记录和手动标记的事件，点击可跳到对应帧；再次点击收起":
+    "Events from the file and manual marks; click one to seek. Click again to hide",
+  标记步态事件: "Marking gait events",
+  "逐帧找到时刻后按 1 / 2 标记左 / 右 heel strike，3 / 4 标记左 / 右 toe off；同一帧再按一次取消，⌘Z 撤销。标记保存在 C3D 旁的 .events.json，可在事件面板导出 CSV。":
+    "Step to the instant, then press 1 / 2 for left / right heel strike and 3 / 4 for left / right toe off. Press again on the same frame to remove; ⌘Z undoes. Marks are saved in .events.json beside the C3D and export as CSV from the Events panel.",
   "导出任务已失效，请重新开始。":
     "The export task is no longer available. Start a new export.",
   "暂时无法连接导出服务，正在重试…":
@@ -370,10 +396,6 @@ export const english: Record<string, string> = {
   "数据只在本机读取和处理，不会上传":
     "Files are read and processed on this device and never uploaded",
   "文件已变化，请先重新打开": "The file changed on disk; reopen it first",
-  "文件记录的事件，点击可跳到对应帧":
-    "Events recorded in the file; click one to seek to its frame",
-  "文件记录的事件，点击可跳到对应帧；再次点击收起":
-    "Events recorded in the file; click one to seek. Click again to hide",
   文件里的原始参数组: "Original parameter groups from the file",
   "文件里的原始参数组；再次点击收起":
     "Original parameter groups from the file. Click again to hide",

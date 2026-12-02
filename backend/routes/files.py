@@ -7,6 +7,7 @@ from fastapi import APIRouter, Query
 from fastapi.responses import Response, StreamingResponse
 from pydantic import BaseModel, Field
 
+from .. import annotations
 from ..acquisition import clean_json
 from ..alignment import estimate_lag
 from ..errors import AppError
@@ -190,6 +191,41 @@ def align_signals(key: str, body: AlignmentRequest):
             stop=stop,
         ),
         convention="video_pts_s = baseline + lag + c3d_relative_time_s",
+    )
+
+
+class MarkedEvent(BaseModel):
+    context: str
+    label: str
+    frame: int
+
+
+class MarkedEvents(BaseModel):
+    events: list[MarkedEvent]
+
+
+@router.get("/annotations")
+def read_annotations(key: str):
+    """Manually marked gait events from the sidecar beside the recording."""
+    acq = get_acq(key)
+    return dict(events=annotations.load(acq), file=annotations.sidecar_path(acq.path).name)
+
+
+@router.put("/annotations")
+def write_annotations(key: str, body: MarkedEvents):
+    """Replace the recording's marked events; an empty list removes the sidecar."""
+    acq = get_acq(key)
+    events = annotations.save(acq, [e.model_dump() for e in body.events])
+    return dict(events=events, file=annotations.sidecar_path(acq.path).name)
+
+
+@router.get("/annotations/export")
+def export_annotations(key: str):
+    acq = get_acq(key)
+    return StreamingResponse(
+        annotations.csv_rows(acq, annotations.load(acq)),
+        media_type="text/csv",
+        headers={"Content-Disposition": 'attachment; filename="c3d-events.csv"'},
     )
 
 

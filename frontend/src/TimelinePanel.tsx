@@ -9,19 +9,24 @@ import {
 import { IconButton } from "./IconButton";
 import { usePreferences } from "./Preferences";
 import { tip } from "./Tooltip";
+import { eventAt, eventKinds, sameEvent } from "./gaitEvents";
 import type { Acquisition } from "./types";
+import type { GaitEvents } from "./useGaitEvents";
 import type { Playback } from "./usePlayback";
 
-// Transport, speed, loop, time and frame readouts, event ticks and scrubber.
+// Transport, speed, loop, event marking, time and frame readouts, event ticks
+// and scrubber.
 export function TimelinePanel({
   meta,
   playback,
+  gait,
   sourceChanged,
   togglePlay,
   videoDriven,
 }: {
   meta: Acquisition | null;
   playback: Playback;
+  gait: GaitEvents;
   sourceChanged: boolean;
   togglePlay: () => void;
   /** Synchronized media owns the playable range, so trimming does not apply. */
@@ -171,6 +176,33 @@ export function TimelinePanel({
             {t("自动截取")}
           </button>
         </div>
+        <div className="event-marks" role="group" aria-label={t("标记事件")}>
+          {eventKinds.map((kind) => {
+            const marked =
+              !!meta &&
+              !!gait.manual?.some((e) =>
+                sameEvent(e, eventAt(meta, kind, frame)),
+              );
+            return (
+              <button
+                key={kind.key}
+                className={`text-toggle ${kind.context === "Left" ? "left" : ""} ${marked ? "active" : ""}`}
+                aria-label={t("标记{0}", [t(kind.name)])}
+                aria-pressed={marked}
+                disabled={!gait.ready}
+                {...tip(t("标记{0}", [t(kind.name)]), {
+                  keys: kind.key,
+                  note: marked
+                    ? t("当前帧已标记；再按一次取消")
+                    : t("标记在当前帧，保存到 C3D 旁的事件文件"),
+                })}
+                onClick={() => gait.toggle(kind, frame)}
+              >
+                {kind.short}
+              </button>
+            );
+          })}
+        </div>
         <div
           className="time-readout"
           {...tip(t("当前时间 / 总时长"), { note: t("以首帧为 0 秒") })}
@@ -203,12 +235,12 @@ export function TimelinePanel({
       </div>
       <div className="scrubber">
         <div className="event-ticks">
-          {meta?.events
+          {gait.events
             .filter((e) => e.time >= 0 && e.time <= lastTime)
             .map((e, i) => (
               <button
                 key={i}
-                className={`event-tick ${e.context === "Left" ? "left" : ""}`}
+                className={`event-tick ${e.context === "Left" ? "left" : ""} ${e.source === "manual" ? "manual" : ""} ${/off/i.test(e.label) ? "off" : ""}`}
                 style={{
                   left: `${(e.time / Math.max(0.001, lastTime)) * 100}%`,
                 }}
@@ -218,7 +250,7 @@ export function TimelinePanel({
                 })}
                 onClick={() => {
                   setPlaying(false);
-                  seek(e.frame - meta.firstFrame);
+                  if (meta) seek(e.frame - meta.firstFrame);
                 }}
               />
             ))}

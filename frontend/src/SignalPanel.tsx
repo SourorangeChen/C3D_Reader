@@ -3,7 +3,7 @@ import { Activity } from "lucide-react";
 import { usePreferences } from "./Preferences";
 import { tip } from "./Tooltip";
 import { SignalPlot } from "./SignalPlot";
-import type { Acquisition, SeriesData, Selection } from "./types";
+import type { Acquisition, GaitEvent, SeriesData, Selection } from "./types";
 
 const AXIS_COLORS = ["var(--signal-x)", "var(--signal-y)", "var(--signal-z)"];
 const ALL_AXES = [true, true, true];
@@ -15,6 +15,7 @@ export function SignalPanel({
   label,
   unit,
   series,
+  events,
   error,
   time,
   onSeek,
@@ -24,6 +25,8 @@ export function SignalPanel({
   label: string;
   unit: string;
   series: SeriesData | null;
+  /** File events and manual marks, drawn as vertical guides. */
+  events: GaitEvent[];
   error: string;
   time: number;
   onSeek: (time: number) => void;
@@ -76,7 +79,7 @@ export function SignalPanel({
           data={series}
           time={time}
           axes={point ? axes : ALL_AXES}
-          events={meta?.events || []}
+          events={events}
           onSeek={onSeek}
         />
       )}

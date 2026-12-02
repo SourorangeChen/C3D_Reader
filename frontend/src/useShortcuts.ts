@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from "react";
+import { eventKinds, type EventKind } from "./gaitEvents";
 import type { FrameRange } from "./workbench";
 
 // Space plays or pauses; arrows step one frame (Shift: 10); Home / End jump to
@@ -47,6 +48,44 @@ export function usePlaybackShortcuts(options: {
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
   }, [enabled, frame, roi, seek, togglePlay, pause]);
+}
+
+// 1–4 mark (or unmark) a heel strike or toe off on the current frame, in the
+// order of `eventKinds`; Cmd/Ctrl + Z undoes the last change. Text fields keep
+// their keys, but sliders and buttons do not swallow them.
+export function useEventShortcuts(options: {
+  enabled: boolean;
+  frame: number;
+  toggle: (kind: EventKind, frame: number) => void;
+  undo: () => void;
+}) {
+  const { enabled, frame, toggle, undo } = options;
+  useEffect(() => {
+    const listener = (e: KeyboardEvent) => {
+      const target = e.target;
+      if (
+        !enabled ||
+        e.altKey ||
+        (target instanceof HTMLInputElement &&
+          !["range", "checkbox", "radio", "button"].includes(target.type)) ||
+        target instanceof HTMLSelectElement ||
+        target instanceof HTMLTextAreaElement
+      )
+        return;
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key === "z") {
+        e.preventDefault();
+        undo();
+        return;
+      }
+      const kind = eventKinds.find((k) => k.key === e.key);
+      if (kind && !e.metaKey && !e.ctrlKey && !e.repeat) {
+        e.preventDefault();
+        toggle(kind, frame);
+      }
+    };
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, [enabled, frame, toggle, undo]);
 }
 
 // Moves focus into an open dialog, keeps Tab inside it, closes on Escape and

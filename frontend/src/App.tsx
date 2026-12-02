@@ -40,7 +40,12 @@ import { defaultSelection, droppedFiles, selectedChannel } from "./workbench";
 import { usePlayback, usePlaybackClock } from "./usePlayback";
 import { useSceneOptions } from "./useSceneOptions";
 import { useParameters, useSeries } from "./useAcquisitionData";
-import { useDialogFocus, usePlaybackShortcuts } from "./useShortcuts";
+import {
+  useDialogFocus,
+  useEventShortcuts,
+  usePlaybackShortcuts,
+} from "./useShortcuts";
+import { useGaitEvents } from "./useGaitEvents";
 import { useSidePanels } from "./useSidePanels";
 import { useLibrary } from "./useLibrary";
 
@@ -174,6 +179,7 @@ export default function App() {
     sourceChanged,
     setError,
   );
+  const gait = useGaitEvents(meta, sourceChanged, setError);
   const {
     point: currentPoint,
     label: selectedLabel,
@@ -250,6 +256,12 @@ export default function App() {
     seek,
     togglePlay,
     pause,
+  });
+  useEventShortcuts({
+    enabled: !modal && gait.ready,
+    frame,
+    toggle: gait.toggle,
+    undo: gait.undo,
   });
   useDialogFocus(modal, dialogRef, closeModal);
   const pickPoint = useCallback(
@@ -433,6 +445,7 @@ export default function App() {
               label={selectedLabel}
               unit={selectedUnit}
               series={series}
+              events={gait.events}
               error={seriesError}
               time={clock}
               onSeek={seekSignal}
@@ -441,6 +454,7 @@ export default function App() {
           <TimelinePanel
             meta={meta}
             playback={playback}
+            gait={gait}
             sourceChanged={sourceChanged}
             togglePlay={togglePlay}
             videoDriven={!!mediaClock.mode}
@@ -461,6 +475,7 @@ export default function App() {
           <InspectorPanel
             meta={meta}
             playback={playback}
+            gait={gait}
             points={points}
             selection={selection}
             inspector={inspector}

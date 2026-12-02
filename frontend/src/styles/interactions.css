@@ -433,8 +433,12 @@ input[type="checkbox"] {
 .event-row:hover {
   background: var(--hover);
 }
-.event-row.current {
+.event-item.current .event-row {
   background: var(--selected);
+}
+.event-item .event-row {
+  width: auto;
+  margin-right: 0;
 }
 
 /* Disclosure rows. */

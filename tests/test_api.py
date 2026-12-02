@@ -194,3 +194,89 @@ def test_complete_span_ignores_partial_ends(tmp_path):
     acq = Acquisition(path)
     assert acq.complete_span([0, 1]) == [10, 89]
     assert acq.complete_span([1], coverage=1) == [10, 89]
+
+
+@pytest.fixture
+def marked(client, tmp_path):
+    """A registered recording in its own folder, so sidecars stay isolated."""
+    from backend.state import cache, cache_lock, files
+
+    path = create_demo(tmp_path / "walk.c3d")
+    with cache_lock:
+        files["marked"] = path
+    yield path
+    with cache_lock:
+        files.pop("marked", None)
+        cache.pop("marked", None)
+
+
+def test_marked_events_round_trip_in_a_sidecar(client, marked):
+    original = marked.read_bytes()
+    assert client.get("/api/files/marked/annotations").json() == {
+        "events": [],
+        "file": "walk.events.json",
+    }
+    meta = client.get("/api/files/marked").json()
+    first, rate = meta["firstFrame"], meta["pointRate"]
+    body = {
+        "events": [
+            {"context": "Right", "label": "Foot Off", "frame": first + 120},
+            {"context": "Left", "label": "Foot Strike", "frame": first + 57},
+            {"context": "Left", "label": "Foot Strike", "frame": first + 57},
+        ]
+    }
+    saved = client.put("/api/files/marked/annotations", json=body)
+    assert saved.status_code == 200
+    events = saved.json()["events"]
+    assert [(e["frame"], e["context"], e["label"]) for e in events] == [
+        (first + 57, "Left", "Foot Strike"),
+        (first + 120, "Right", "Foot Off"),
+    ]
+    assert events[0]["time"] == pytest.approx(57 / rate)
+    assert all(e["source"] == "manual" for e in events)
+    sidecar = marked.with_suffix(".events.json")
+    assert sidecar.is_file()
+    assert client.get("/api/files/marked/annotations").json()["events"] == events
+    # The recording is untouched and still opens without a "changed" error.
+    assert marked.read_bytes() == original
+    assert client.get("/api/files/marked/frame/0").status_code == 200
+
+    rows = list(
+        csv.DictReader(io.StringIO(client.get("/api/files/marked/annotations/export").text))
+    )
+    assert len(rows) == len(meta["events"]) + 2
+    assert [int(r["frame"]) for r in rows] == sorted(int(r["frame"]) for r in rows)
+    manual = [r for r in rows if r["source"] == "manual"]
+    assert [(r["context"], r["label"]) for r in manual] == [
+        ("Left", "Foot Strike"),
+        ("Right", "Foot Off"),
+    ]
+
+    assert client.put("/api/files/marked/annotations", json={"events": []}).json()["events"] == []
+    assert not sidecar.exists()
+    assert list(marked.parent.iterdir()) == [marked]
+
+
+@pytest.mark.parametrize(
+    "event",
+    [
+        {"context": "Both", "label": "Foot Strike", "frame": 10},
+        {"context": "Left", "label": "Heel", "frame": 10},
+        {"context": "Left", "label": "Foot Strike", "frame": 0},
+        {"context": "Left", "label": "Foot Strike", "frame": 99999},
+    ],
+)
+def test_invalid_marked_events_are_rejected(client, marked, event):
+    response = client.put("/api/files/marked/annotations", json={"events": [event]})
+    assert response.status_code == 400
+    assert response.json()["code"] == "annotations_invalid"
+    assert not marked.with_suffix(".events.json").exists()
+
+
+def test_unreadable_sidecar_is_reported_not_replaced(client, marked):
+    sidecar = marked.with_suffix(".events.json")
+    sidecar.write_text("{not json")
+    response = client.get("/api/files/marked/annotations")
+    assert response.status_code == 422
+    assert response.json()["code"] == "annotations_unreadable"
+    assert sidecar.read_text() == "{not json"

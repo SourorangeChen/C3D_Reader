@@ -12,6 +12,7 @@ __pycache__/
 *.[vV][sS][kK]
 *.[vV][sS][tT]
 *.[cC][sS][vV]
+*.events.json
 *.[tT][sS][vV]
 .env*
 .taste-skill/

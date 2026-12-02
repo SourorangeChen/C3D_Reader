@@ -1,8 +1,9 @@
-import { ChevronRight, Settings2, X } from "lucide-react";
+import { ChevronRight, Download, Settings2, Undo2, X } from "lucide-react";
 import { usePreferences } from "./Preferences";
 import { tip } from "./Tooltip";
 import type { Acquisition, ParameterGroup, Selection } from "./types";
 import type { Playback } from "./usePlayback";
+import type { GaitEvents } from "./useGaitEvents";
 import { selectedChannel } from "./workbench";
 
 const kindName: Record<string, string> = {
@@ -19,6 +20,7 @@ const kindName: Record<string, string> = {
 export function InspectorPanel({
   meta,
   playback,
+  gait,
   points,
   selection,
   inspector,
@@ -28,6 +30,7 @@ export function InspectorPanel({
 }: {
   meta: Acquisition | null;
   playback: Playback;
+  gait: GaitEvents;
   points: Float32Array | undefined;
   selection: Selection;
   inspector: string;
@@ -51,7 +54,11 @@ export function InspectorPanel({
       >
         {[
           ["info", t("信息"), t("选中通道、观察区间与采集摘要")],
-          ["events", t("事件"), t("文件记录的事件，点击可跳到对应帧")],
+          [
+            "events",
+            t("事件"),
+            t("文件记录和手动标记的事件，点击可跳到对应帧"),
+          ],
           ["parameters", t("参数"), t("文件里的原始参数组")],
         ].map(([id, label, hint]) => (
           <button
@@ -209,7 +216,7 @@ export function InspectorPanel({
               </div>
               <div>
                 <dt>{t("事件")}</dt>
-                <dd>{meta?.events.length ?? "—"}</dd>
+                <dd>{meta ? gait.events.length : "—"}</dd>
               </div>
               <div>
                 <dt>{t("力台")}</dt>
@@ -236,42 +243,97 @@ export function InspectorPanel({
         <div className="inspector-content">
           <div className="section-label">
             {t("采集事件")}
-            <span>{meta?.events.length || 0}</span>
+            <span>{meta ? gait.events.length : 0}</span>
+          </div>
+          <div className="event-actions">
+            <button
+              disabled={!gait.canUndo}
+              {...tip(t("撤销上一次标记或删除"), { keys: "⌘Z" })}
+              onClick={gait.undo}
+            >
+              <Undo2 size={13} />
+              {t("撤销")}
+            </button>
+            {meta && gait.ready && gait.events.length ? (
+              <a
+                href={`/api/files/${meta.id}/annotations/export`}
+                download
+                {...tip(t("导出事件 CSV"), {
+                  note: t("文件事件和手动标记各占一行：侧别、类型、帧号、时间"),
+                })}
+              >
+                <Download size={13} />
+                {t("导出 CSV")}
+              </a>
+            ) : (
+              <button disabled>
+                <Download size={13} />
+                {t("导出 CSV")}
+              </button>
+            )}
           </div>
           <div className="event-list">
-            {meta?.events.map((e, i) => (
-              <button
-                key={i}
-                className={`event-row ${Math.abs(e.frame - (meta.firstFrame + frame)) < 2 ? "current" : ""}`}
-                {...tip(t("点击跳到这一帧"))}
-                onClick={() => {
-                  setPlaying(false);
-                  seek(e.frame - meta.firstFrame);
-                }}
+            {gait.events.map((e) => (
+              <div
+                key={`${e.source || "file"}-${e.frame}-${e.context}-${e.label}`}
+                className={`event-item ${meta && Math.abs(e.frame - (meta.firstFrame + frame)) < 2 ? "current" : ""}`}
               >
-                <span
-                  className={`event-side ${e.context === "Left" ? "left" : ""}`}
+                <button
+                  className="event-row"
+                  {...tip(t("点击跳到这一帧"))}
+                  onClick={() => {
+                    setPlaying(false);
+                    if (meta) seek(e.frame - meta.firstFrame);
+                  }}
                 >
-                  {e.context === "Left"
-                    ? "L"
-                    : e.context === "Right"
-                      ? "R"
-                      : "·"}
-                </span>
-                <div>
-                  <strong>{e.label}</strong>
-                  <span>
-                    {e.context || t("通用")}
-                    {t("· 帧")}
-                    {e.frame}
+                  <span
+                    className={`event-side ${e.context === "Left" ? "left" : ""}`}
+                  >
+                    {e.context === "Left"
+                      ? "L"
+                      : e.context === "Right"
+                        ? "R"
+                        : "·"}
                   </span>
-                </div>
-                <small>{e.time.toFixed(3)} s</small>
-              </button>
+                  <div>
+                    <strong>{e.label}</strong>
+                    <span>
+                      {e.source === "manual"
+                        ? t("手动")
+                        : e.context || t("通用")}
+                      {t("· 帧")}
+                      {e.frame}
+                    </span>
+                  </div>
+                  <small>{e.time.toFixed(3)} s</small>
+                </button>
+                {e.source === "manual" && (
+                  <button
+                    className="event-remove"
+                    aria-label={t("删除手动标记：{0} {1}，帧 {2}", [
+                      e.context,
+                      e.label,
+                      e.frame,
+                    ])}
+                    {...tip(t("删除这个手动标记"))}
+                    onClick={() => gait.remove(e)}
+                  >
+                    <X size={13} />
+                  </button>
+                )}
+              </div>
             ))}
           </div>
-          {!meta?.events.length && (
+          {meta && !gait.events.length && (
             <p className="empty-copy">{t("这个文件没有记录事件。")}</p>
+          )}
+          {meta && (
+            <p className="info-note">
+              {t(
+                "按 1–4 在当前帧标记左 / 右 heel strike 和左 / 右 toe off，再按一次取消。标记保存在 C3D 旁的 {0}，原文件不改动。",
+                [gait.file || ".events.json"],
+              )}
+            </p>
           )}
         </div>
       )}

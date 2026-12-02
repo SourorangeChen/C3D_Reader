@@ -63,7 +63,7 @@ export const WorkspaceRail = memo(function WorkspaceRail({
           </IconButton>
           <IconButton
             label={t("事件列表")}
-            note={t("文件记录的事件，点击可跳到对应帧；再次点击收起")}
+            note={t("文件记录和手动标记的事件，点击可跳到对应帧；再次点击收起")}
             side="right"
             onClick={() => onInspector("events")}
             active={showInspector && inspector === "events"}

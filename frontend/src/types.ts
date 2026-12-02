@@ -13,6 +13,8 @@ export type GaitEvent = {
   context: string;
   frame: number;
   time: number;
+  /** Set on events marked in this app; events read from the C3D have none. */
+  source?: "manual";
 };
 export type Acquisition = {
   id: string;

@@ -57,6 +57,22 @@ const messages: Record<string, { en: string; zh: string }> = {
     en: "Select between 1 and {maximum} valid channels.",
     zh: "请选择 1 到 {maximum} 个有效通道。",
   },
+  annotations_unreadable: {
+    en: "Cannot read the event file {name}. Fix or remove it before marking events.",
+    zh: "无法读取事件文件 {name}，请先修复或移除它再标记。",
+  },
+  annotations_not_writable: {
+    en: "Cannot save events beside the recording. Check that the folder is writable.",
+    zh: "无法在采集文件旁保存事件，请检查文件夹是否可写。",
+  },
+  annotations_invalid: {
+    en: "Events need a left or right side, a foot strike or foot off label and a frame inside the recording.",
+    zh: "事件需要左或右侧、着地或离地类型，以及采集范围内的帧号。",
+  },
+  annotations_too_many: {
+    en: "A recording can hold at most {maximum} marked events.",
+    zh: "每个采集最多标记 {maximum} 个事件。",
+  },
   desktop_only: {
     en: "This operation is available only to the desktop application.",
     zh: "此操作仅限桌面版使用。",

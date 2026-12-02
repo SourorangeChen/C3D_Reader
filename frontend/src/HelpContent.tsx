@@ -31,6 +31,14 @@ export function HelpContent({ onClose }: { onClose: () => void }) {
         </span>
       </div>
       <div className="help-row">
+        <strong>{t("标记步态事件")}</strong>
+        <span>
+          {t(
+            "逐帧找到时刻后按 1 / 2 标记左 / 右 heel strike，3 / 4 标记左 / 右 toe off；同一帧再按一次取消，⌘Z 撤销。标记保存在 C3D 旁的 .events.json，可在事件面板导出 CSV。",
+          )}
+        </span>
+      </div>
+      <div className="help-row">
         <strong>{t("观察与导出")}</strong>
         <span>
           {t(

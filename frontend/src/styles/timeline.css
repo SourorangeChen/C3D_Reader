@@ -1,4 +1,7 @@
 .timeline-panel {
+  /* The controls adapt to the panel's own width, which depends on which side
+     panels are open, not just on the window. */
+  container: timeline / inline-size;
   height: 116px;
   flex: none;
   padding: 11px 0 8px;
@@ -70,6 +73,39 @@
   height: 1px;
   background: var(--accent);
 }
+.event-marks {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+.event-marks .text-toggle {
+  font-family: "IBM Plex Mono", monospace;
+  padding: 4px 5px;
+  color: var(--text-soft);
+}
+.event-marks .text-toggle::before {
+  content: none;
+}
+@container timeline (max-width: 800px) {
+  .playback-controls {
+    gap: 9px;
+  }
+  .time-readout > span,
+  .frame-readout > span:last-child {
+    display: none;
+  }
+}
+@container timeline (max-width: 640px) {
+  .event-marks {
+    display: none;
+  }
+}
+.event-marks .text-toggle.left {
+  color: var(--accent);
+}
+.event-marks .text-toggle.active {
+  color: var(--button-active-text);
+}
 .time-readout {
   display: flex;
   align-items: baseline;
@@ -127,6 +163,15 @@
 }
 .event-tick.left {
   background: var(--accent);
+}
+/* Foot off points up, foot strike down; manual marks are taller. */
+.event-tick.off {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.event-tick.manual {
+  height: 11px;
+  width: 8px;
+  margin-left: -4px;
 }
 .scrubber input[type="range"] {
   display: block;

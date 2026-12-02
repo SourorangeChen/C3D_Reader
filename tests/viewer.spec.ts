@@ -442,6 +442,58 @@ test("event navigation and marker missing data", async ({ page }) => {
   await expect(page.locator(".coordinate-values")).toContainText("当前帧缺失");
 });
 
+test("heel strikes and toe offs are marked, saved and undone", async ({
+  page,
+  request,
+}) => {
+  const frame = page.getByRole("spinbutton", { name: "当前帧", exact: true });
+  const mark = (name: string) =>
+    page.getByRole("button", { name: `标记${name}`, exact: true });
+  const saved = async () =>
+    (await (await request.get("/api/files/demo/annotations")).json()).events;
+  try {
+    await frame.fill("300");
+    await frame.blur();
+    await page.keyboard.press("1");
+    await expect(mark("左脚 heel strike")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.keyboard.press("ArrowRight");
+    await mark("右脚 toe off").click();
+    await expect(page.locator(".event-tick.manual")).toHaveCount(2);
+    await expect
+      .poll(async () =>
+        (await saved()).map(
+          (e: { frame: number; context: string; label: string }) =>
+            `${e.frame} ${e.context} ${e.label}`,
+        ),
+      )
+      .toEqual(["300 Left Foot Strike", "301 Right Foot Off"]);
+
+    // Marks come back after a reload and are listed with the file's events.
+    await page.reload();
+    await page.getByRole("tab", { name: "事件", exact: true }).click();
+    await expect(page.locator(".event-remove")).toHaveCount(2);
+    const download = page.waitForEvent("download");
+    await page.getByRole("link", { name: "导出 CSV" }).click();
+    expect((await download).suggestedFilename()).toBe("c3d-events.csv");
+
+    // Removing from the list and undoing it; then the same key unmarks.
+    await page.locator(".event-remove").first().click();
+    await expect(page.locator(".event-tick.manual")).toHaveCount(1);
+    await page.keyboard.press("ControlOrMeta+z");
+    await expect(page.locator(".event-tick.manual")).toHaveCount(2);
+    await frame.fill("300");
+    await frame.blur();
+    await page.keyboard.press("1");
+    await expect(page.locator(".event-tick.manual")).toHaveCount(1);
+    await expect.poll(async () => (await saved()).length).toBe(1);
+  } finally {
+    await request.put("/api/files/demo/annotations", { data: { events: [] } });
+  }
+});
+
 test("invalid folder shows a recoverable error", async ({ page }) => {
   await page.getByRole("button", { name: "打开文件夹", exact: true }).click();
   await page
